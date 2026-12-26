@@ -11,7 +11,6 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.2
   firebase_core: ^2.4.1
-  cloud_firestore: ^4.8.0
   flutter_wallpaper_manager: ^0.0.4
   flutter_cache_manager:
   internet_connection_checker: ^1.0.0+1
@@ -24,6 +23,8 @@ dependencies:
   cached_network_image: ^3.0.0
   firebase_messaging: ^14.1.0
   flutter_local_notifications: ^9.8.0+1
+  timezone: ^0.8.0
+  flutter_timezone: 1.0.8
 
 #new
   hooks_riverpod: ^2.4.0

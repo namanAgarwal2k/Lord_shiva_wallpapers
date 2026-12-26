@@ -2,10 +2,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shiv_wallpaper/models/wallpaper.dart';
 import '../main.dart';
 import 'appDrawer.dart';
-import 'firebase.dart';
 import 'fullscreen.dart';
+import 'wallpaper_provider.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 class HomePage extends StatefulHookConsumerWidget {
@@ -88,6 +89,11 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
   }
 
+  Future<void> _refreshCatalogue() async {
+    ref.invalidate(wallpaperCatalogueProvider);
+    await ref.read(wallpaperCatalogueProvider.future);
+  }
+
   @override
   void dispose() {
     setState(() {
@@ -99,7 +105,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final watchState = ref.watch(streamProvider);
+    final watchState = ref.watch(wallpaperCatalogueProvider);
 
     return Scaffold(
         appBar: AppBar(
@@ -134,56 +140,56 @@ class _HomePageState extends ConsumerState<HomePage> {
             ]),
         drawer: AppDrawer(),
         body: watchState.when(
-          data: (data) {
-            return StaggeredGridView.countBuilder(
-              itemCount: data.length,
-              crossAxisCount: 2,
-              staggeredTileBuilder: (int index) {
-                if ((index % (data.length - 1) == 0) && index != 0) {
-                  // Set the ad tile to span two columns and one row
-                  return StaggeredTile.count(2, 3.2); //2, 1.85
-                } else {
-                  // Set the grid item tile to span one column and one row
-                  return StaggeredTile.count(1, 1.6);
-                }
-              },
-              itemBuilder: (context, index) {
-                String imgPath = data[index]!['imageUrl'];
-                // if ((index % (data.length - 1) == 0) && index != 0) {
-                //   return nativeAdWidget;
-                // } else
-                // {
-                return InkWell(
-                  onTap: () {
-                    _showInterstitialAd(imgPath);
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.all(2.0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: CachedNetworkImage(
-                        maxHeightDiskCache: 340,
-                        maxWidthDiskCache: 240,
-                        fit: BoxFit.cover,
-                        imageUrl: imgPath,
-                        progressIndicatorBuilder:
-                            (context, url, downloadProgress) => Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(58.0),
-                            child: LinearProgressIndicator(
-                                value: downloadProgress.progress),
-                          ),
+          data: (catalogue) {
+            return RefreshIndicator(
+              onRefresh: _refreshCatalogue,
+              child: _WallpaperGrid(
+                wallpapers: catalogue.wallpapers,
+                onOpen: _showInterstitialAd,
+              ),
+            );
+          },
+          error: (error, stackTrace) {
+            return RefreshIndicator(
+              onRefresh: _refreshCatalogue,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.7,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24.0),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.error_outline,
+                                size: 48, color: Colors.redAccent),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'Could not load wallpapers.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 18),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              error.toString(),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 16),
+                            ElevatedButton(
+                              onPressed: _refreshCatalogue,
+                              child: const Text('Retry'),
+                            ),
+                          ],
                         ),
-                        errorWidget: (context, url, error) =>
-                            const Icon(Icons.error),
                       ),
                     ),
                   ),
-                );
-              },
+                ],
+              ),
             );
           },
-          error: (context, error) => const Icon(Icons.error),
           loading: () {
             return const Center(
                 child: CircularProgressIndicator(
@@ -191,5 +197,75 @@ class _HomePageState extends ConsumerState<HomePage> {
             ));
           },
         ));
+  }
+}
+
+class _WallpaperGrid extends StatelessWidget {
+  const _WallpaperGrid({
+    Key? key,
+    required this.wallpapers,
+    required this.onOpen,
+  }) : super(key: key);
+
+  final List<Wallpaper> wallpapers;
+  final void Function(String imgPath) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    if (wallpapers.isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: const [
+          SizedBox(height: 180),
+          Center(child: Text('No wallpapers available right now.')),
+        ],
+      );
+    }
+
+    return StaggeredGridView.countBuilder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: wallpapers.length,
+      crossAxisCount: 2,
+      staggeredTileBuilder: (int index) {
+        if (wallpapers.length > 1 &&
+            (index % (wallpapers.length - 1) == 0) &&
+            index != 0) {
+          // Set the ad tile to span two columns and one row
+          return StaggeredTile.count(2, 3.2); //2, 1.85
+        } else {
+          // Set the grid item tile to span one column and one row
+          return StaggeredTile.count(1, 1.6);
+        }
+      },
+      itemBuilder: (context, index) {
+        final imgPath = wallpapers[index].imageUrl;
+        return InkWell(
+          onTap: () {
+            onOpen(imgPath);
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(2.0),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: CachedNetworkImage(
+                maxHeightDiskCache: 340,
+                maxWidthDiskCache: 240,
+                fit: BoxFit.cover,
+                imageUrl: imgPath,
+                progressIndicatorBuilder: (context, url, downloadProgress) =>
+                    Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(58.0),
+                    child: LinearProgressIndicator(
+                        value: downloadProgress.progress),
+                  ),
+                ),
+                errorWidget: (context, url, error) => const Icon(Icons.error),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }

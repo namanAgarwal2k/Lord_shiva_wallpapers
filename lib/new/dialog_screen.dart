@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shiv_wallpaper/ad_helper/native_ad_widget.dart';
 
 void optionDialog({
   required BuildContext context,
@@ -33,8 +32,8 @@ class OptionsPage extends StatefulWidget {
 }
 
 ButtonStyle buttonStyle = ButtonStyle(
-    backgroundColor: MaterialStateProperty.all<Color>(Colors.blue),
-    shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+    backgroundColor: WidgetStateProperty.all<Color>(Colors.blue),
+    shape: WidgetStateProperty.all<RoundedRectangleBorder>(
         RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10.0),
             side: BorderSide(color: Colors.amber))));

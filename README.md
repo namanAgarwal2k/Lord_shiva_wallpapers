@@ -4,6 +4,11 @@ Lord shiv wallpaper app.
 Download the app from playstore:
 https://play.google.com/store/apps/details?id=com.sudoStudio.shiv_wallpaper
 
+The home grid loads wallpapers from the static catalogue at
+`https://lord-shiva-wallpapers.pages.dev/wallpapers.json`.
+Remote push notifications still use Firebase Cloud Messaging, and devices
+subscribe to the `all_users` topic.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
