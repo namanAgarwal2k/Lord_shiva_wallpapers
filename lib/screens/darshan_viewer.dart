@@ -1,0 +1,267 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:sensors_plus/sensors_plus.dart';
+import 'package:shiva_shared/shiva_shared.dart';
+import 'package:shiv_wallpaper/app_scope.dart';
+import 'package:shiv_wallpaper/services/catalogue_service.dart';
+import 'package:shiv_wallpaper/services/wallpaper_apply_service.dart';
+import 'package:shiv_wallpaper/theme/sanctum_theme.dart';
+import 'package:shiv_wallpaper/widgets/wallpaper_art.dart';
+
+class DarshanViewer extends StatefulWidget {
+  const DarshanViewer({super.key, required this.wallpaper});
+
+  final WallpaperItem wallpaper;
+
+  @override
+  State<DarshanViewer> createState() => _DarshanViewerState();
+}
+
+class _DarshanViewerState extends State<DarshanViewer> {
+  bool _clockPreview = true;
+  Offset _parallax = Offset.zero;
+  StreamSubscription<AccelerometerEvent>? _sensor;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.wallpaper.isLive) {
+      _sensor = accelerometerEventStream().listen((event) {
+        if (!mounted) return;
+        setState(() {
+          _parallax = Offset(
+            (event.x / 18).clamp(-1.0, 1.0),
+            (event.y / 18).clamp(-1.0, 1.0),
+          );
+        });
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _sensor?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = SanctumScope.of(context);
+    final title = widget.wallpaper.title.resolve(app.localeCode);
+    final saved = app.favorites.contains(widget.wallpaper.id);
+    return Scaffold(
+      backgroundColor: SanctumColors.amoled,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Hero(
+            tag: 'darshan-${widget.wallpaper.id}',
+            child: Transform.translate(
+              offset: widget.wallpaper.isLive
+                  ? Offset(_parallax.dx * 16, _parallax.dy * 16)
+                  : Offset.zero,
+              child: Transform.scale(
+                scale: widget.wallpaper.isLive ? 1.08 : 1,
+                child: WallpaperArtImage(url: widget.wallpaper.imageUrl),
+              ),
+            ),
+          ),
+          if (_clockPreview) const _LockClockOverlay(),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.arrow_back, color: SanctumColors.ivory),
+                      ),
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: SanctumColors.ivory,
+                            fontSize: 18,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: app.t('lockPreview'),
+                        onPressed: () => setState(() => _clockPreview = !_clockPreview),
+                        icon: Icon(
+                          _clockPreview ? Icons.schedule : Icons.schedule_outlined,
+                          color: SanctumColors.gold,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => app.toggleFavorite(widget.wallpaper.id),
+                        icon: Icon(
+                          saved ? Icons.bookmark : Icons.bookmark_border,
+                          color: SanctumColors.gold,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Spacer(),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      if (widget.wallpaper.depthReady)
+                        _chip('Depth-Ready'),
+                      if (widget.wallpaper.isFourK) _chip('4K'),
+                      if (widget.wallpaper.isLive) _chip('Live'),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _actions(context, app),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: SanctumColors.charcoal.withOpacity(0.8),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: SanctumColors.gold.withOpacity(0.4)),
+      ),
+      child: Text(label, style: const TextStyle(color: SanctumColors.gold, fontSize: 12)),
+    );
+  }
+
+  Widget _actions(BuildContext context, SanctumController app) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: SanctumColors.charcoal.withOpacity(0.92),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          if (Platform.isAndroid)
+            Row(
+              children: [
+                Expanded(child: _action(app.t('home'), () => _apply(app, WallpaperTarget.home))),
+                const SizedBox(width: 8),
+                Expanded(child: _action(app.t('lock'), () => _apply(app, WallpaperTarget.lock))),
+                const SizedBox(width: 8),
+                Expanded(child: _action(app.t('both'), () => _apply(app, WallpaperTarget.both))),
+              ],
+            )
+          else
+            _action(app.t('savePhotos'), () => _saveIos(app)),
+          if (Platform.isIOS)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                app.t('iosGuide'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: SanctumColors.ash, fontSize: 12),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _action(String label, VoidCallback onTap) {
+    return FilledButton(
+      onPressed: onTap,
+      style: FilledButton.styleFrom(
+        backgroundColor: SanctumColors.gold,
+        foregroundColor: SanctumColors.amoled,
+      ),
+      child: Text(label),
+    );
+  }
+
+  Future<Uint8List> _bytes() async {
+    final url = widget.wallpaper.ultraHdUrl ?? widget.wallpaper.imageUrl;
+    if (WallpaperArt.isAsset(url)) {
+      final data = await rootBundle.load(WallpaperArt.assetPath(url));
+      return data.buffer.asUint8List();
+    }
+    throw StateError('Remote apply is available after the wallpaper is cached.');
+  }
+
+  Future<void> _apply(SanctumController app, WallpaperTarget target) async {
+    if (widget.wallpaper.isPremium &&
+        !app.monetization.isWallpaperUnlocked(widget.wallpaper.id, isPremium: true)) {
+      final ok = await app.monetization.unlockPremiumWallpaper(widget.wallpaper.id);
+      if (!ok) return;
+    }
+    try {
+      final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
+      await app.wallpaperApply.applyAndroid(file, target);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(app.t('setWallpaper'))),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
+    }
+  }
+
+  Future<void> _saveIos(SanctumController app) async {
+    try {
+      final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
+      await app.wallpaperApply.saveToPhotos(file);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(app.t('savePhotos'))));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
+    }
+  }
+}
+
+class _LockClockOverlay extends StatelessWidget {
+  const _LockClockOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    final now = TimeOfDay.now();
+    final hour = now.hourOfPeriod == 0 ? 12 : now.hourOfPeriod;
+    final minute = now.minute.toString().padLeft(2, '0');
+    return IgnorePointer(
+      child: Align(
+        alignment: const Alignment(0, -0.62),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$hour:$minute',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 72,
+                fontWeight: FontWeight.w300,
+                letterSpacing: 1.5,
+                shadows: [Shadow(blurRadius: 18, color: Colors.black)],
+              ),
+            ),
+            Text(
+              MaterialLocalizations.of(context).formatMediumDate(DateTime.now()),
+              style: const TextStyle(color: Color(0xDDFFFFFF), fontSize: 16),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

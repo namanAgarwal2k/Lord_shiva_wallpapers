@@ -1,0 +1,41 @@
+name: Sanctum CI
+
+on:
+  push:
+    branches: ["cursor/**", "main", "master"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Shared package
+        run: |
+          cd packages/shiva_shared
+          dart pub get
+          dart analyze --fatal-warnings
+          dart test
+      - name: Consumer app
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: Admin app
+        run: |
+          cd admin_app
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+      - name: Content pipeline
+        run: |
+          cd content_pipeline
+          npm install
+          npm run typecheck
+          npm test

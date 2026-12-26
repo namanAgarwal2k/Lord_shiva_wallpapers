@@ -1,0 +1,7 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - admin_app/**
+    - content_pipeline/**
+    - packages/shiva_shared/**

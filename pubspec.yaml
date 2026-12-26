@@ -1,49 +1,43 @@
 name: shiv_wallpaper
-description: A new Flutter project.
-
-publish_to: 'none'
+description: "Lord Shiva Wallpapers: 4K Darshan and Mantra"
+publish_to: "none"
+version: 4.0.0+20
 
 environment:
-  sdk: ">=2.16.0 <3.0.0"
+  sdk: ">=3.5.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.2
-  firebase_core: ^2.4.1
-  cloud_firestore: ^4.8.0
-  flutter_wallpaper_manager: ^0.0.4
-  flutter_cache_manager:
-  internet_connection_checker: ^1.0.0+1
-  overlay_support: ^2.1.0
-  url_launcher: ^6.1.0
-  share:
-  image_gallery_saver: ^2.0.3
-  dio: ^5.3.2
-  permission_handler: ^11.0.0
-  cached_network_image: ^3.0.0
-  firebase_messaging: ^14.1.0
-  flutter_local_notifications: ^9.8.0+1
-
-#new
-  hooks_riverpod: ^2.4.0
-  flutter_staggered_grid_view: ^0.4.0
-  google_mobile_ads : ^5.2.0
-  upgrader: ^10.3.0
+  cupertino_icons: ^1.0.8
+  shiva_shared:
+    path: packages/shiva_shared
+  dio: ^5.7.0
+  shared_preferences: ^2.3.2
+  path_provider: ^2.1.4
+  share_plus: ^10.0.2
+  google_mobile_ads: ^5.1.0
+  in_app_purchase: ^3.2.0
+  flutter_local_notifications: ^17.2.3
+  timezone: ^0.9.4
+  workmanager: ^0.5.2
+  audioplayers: ^6.1.0
+  sensors_plus: ^6.0.1
+  permission_handler: ^11.3.1
+  intl: ^0.19.0
+  path: ^1.9.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_launcher_icons:
-
-flutter_icons:
-  android: true
-  ios: true
-  image_path: "assets/Logo.png"
-
+  flutter_lints: ^4.0.0
 
 flutter:
-
-
   uses-material-design: true
- # - assets/logo.png
+  assets:
+    - assets/logo.png
+    - assets/catalogue/catalogue.json
+    - assets/wallpapers/
+    - assets/covers/
+    - assets/audio/
+    - protocol/catalogue.schema.json

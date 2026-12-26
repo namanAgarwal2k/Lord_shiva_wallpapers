@@ -1,7 +1,6 @@
 plugins {
     id "com.android.application"
     id "kotlin-android"
-    id "com.google.gms.google-services"
     id "dev.flutter.flutter-gradle-plugin"
 }
 
@@ -42,7 +41,18 @@ if (keystorePropertiesFile.exists()) {
 
 
 android {
-    compileSdkVersion 34
+    namespace "com.sudoStudio.shiv_wallpaper"
+    compileSdkVersion 35
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
@@ -51,7 +61,7 @@ android {
     defaultConfig {
         applicationId "com.sudoStudio.shiv_wallpaper"
         minSdkVersion  24
-        targetSdkVersion 34
+        targetSdkVersion 35
         multiDexEnabled true
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
@@ -67,7 +77,11 @@ android {
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            // Overnight review APKs fall back to debug signing when the founder
+            // keystore is not present. Store upload still requires the real key.
+            signingConfig keystorePropertiesFile.exists()
+                ? signingConfigs.release
+                : signingConfigs.debug
         }
     }
 
@@ -80,9 +94,6 @@ flutter {
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.21"
     implementation "androidx.multidex:multidex:2.0.1"
-//    implementation(platform("com.google.firebase:firebase-bom:32.3.1"))
-    implementation platform('com.google.firebase:firebase-bom:33.5.1')
-//    implementation("com.google.firebase:firebase-analytics-ktx")
-    implementation 'com.google.android.gms:play-services-ads:23.5.0'
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4"
 
 }

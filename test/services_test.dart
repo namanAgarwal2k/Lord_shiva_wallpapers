@@ -1,0 +1,57 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shiv_wallpaper/services/catalogue_service.dart';
+import 'package:shiv_wallpaper/services/japa_audio_service.dart';
+import 'package:shiv_wallpaper/services/monetization_service.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('CatalogueService loads bundled starter pack offline', () async {
+    SharedPreferences.setMockInitialValues({});
+    final json = File('assets/catalogue/catalogue.json').readAsStringSync();
+    final service = CatalogueService(
+      assetLoader: (_) async => json,
+      cacheDirectory: () async => Directory.systemTemp.createTempSync('catalogue-test'),
+    );
+    final result = await service.load(refreshRemote: false);
+    expect(result.source, 'bundled');
+    expect(result.catalogue.wallpapers.length, 24);
+    expect(result.catalogue.collections.length, 6);
+    expect(File('assets/wallpapers/shiva-001.jpg').existsSync(), isTrue);
+    expect(File('assets/audio/om_namah_shivaya.wav').existsSync(), isTrue);
+    expect(File('assets/audio/temple_bell.wav').existsSync(), isTrue);
+  });
+
+  test('MonetizationService keeps DEMO_TEST_ONLY guard and unlocks after opt-in', () async {
+    SharedPreferences.setMockInitialValues({});
+    expect(kDemoTestOnly, isTrue);
+    DemoGuard.assertReleaseSafe(isRelease: false);
+    expect(
+      () => DemoGuard.assertReleaseSafe(isRelease: true),
+      throwsStateError,
+    );
+    final service = MonetizationService(enableAds: false);
+    await service.init();
+    expect(service.isWallpaperUnlocked('shiva-006', isPremium: true), isFalse);
+    expect(await service.unlockPremiumWallpaper('shiva-006'), isTrue);
+    expect(service.watermarkRemoved, isFalse);
+    expect(await service.unlockWatermarkFreeExport(), isTrue);
+    expect(service.watermarkRemoved, isTrue);
+  });
+
+  test('JapaAudioService rolls over after bead 108 and tracks a mala', () async {
+    SharedPreferences.setMockInitialValues({});
+    final japa = JapaAudioService(enableAudio: false);
+    await japa.init();
+    for (var i = 0; i < 108; i++) {
+      await japa.tapBead();
+    }
+    expect(japa.state.bead, 108);
+    expect(japa.state.completedMalasToday, 1);
+    await japa.tapBead();
+    expect(japa.state.bead, 1);
+  });
+}
