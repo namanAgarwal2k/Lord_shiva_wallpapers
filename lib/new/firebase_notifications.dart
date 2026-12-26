@@ -1,8 +1,12 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shiv_wallpaper/main.dart';
+import 'package:shiv_wallpaper/new/local_notification_scheduler.dart';
 
 import 'notification.dart';
+
+const String kAllUsersTopic = 'all_users';
 
 Future<void> handleBackgroundMessage(RemoteMessage message) async {
   print('title: ${message.notification?.title}');
@@ -21,6 +25,19 @@ void handleMessage(RemoteMessage? message) {
   }
 }
 
+void handleLocalNotificationTap(String? payload) {
+  if (payload == null || payload.isEmpty) {
+    return;
+  }
+  if (payload.startsWith('http')) {
+    navigatorKey.currentState!.canPop()
+        ? navigatorKey.currentState
+            ?.popAndPushNamed(NotificationScreen.route, arguments: payload)
+        : navigatorKey.currentState
+            ?.pushNamed(NotificationScreen.route, arguments: payload);
+  }
+}
+
 //for apple
 Future initPushNotifications() async {
   await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
@@ -33,87 +50,72 @@ Future initPushNotifications() async {
   FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
   FirebaseMessaging.onMessage.listen((message) {
     LocalNotificationService.createAndDisplayNotification(message);
-    //     final notification = message.notification;
-    //     if (notification == null) return;
-    //
-    //     _localNotifications.show(
-    //       notification.hashCode,
-    //       notification.title,
-    //       notification.body,
-    //       NotificationDetails(
-    //         android: AndroidNotificationDetails(
-    //           _androidChannel.id,
-    //           _androidChannel.name,
-    //           channelDescription: _androidChannel.description,
-    //           icon: '@drawable/ic_launcher',
-    //         ),
-    //       ),
-    //       payload: jsonEncode(message.toMap()),
-    //     );
   });
 }
 
 class FirebaseApi {
   final _firebaseMessaging = FirebaseMessaging.instance;
 
-  // final _androidChannel = const AndroidNotificationChannel(
-  //   'high_importance_channel',
-  //   'High Importance Notifications',
-  //   description: 'This channel is used for important notifications',
-  //   importance: Importance.defaultImportance,
-  // );
-  // final _localNotifications = FlutterLocalNotificationsPlugin();
-
-  // Future initLocalNotifications() async {
-  //   const iOS = IOSInitializationSettings();
-  //   const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-  //   const settings = InitializationSettings();
-  //
-  // }
-
   Future<void> initNotifications() async {
-    await _firebaseMessaging.requestPermission();
-    final fCMToken = await _firebaseMessaging.getToken();
-    print('Token:$fCMToken');
-    initPushNotifications();
-    LocalNotificationService.initializeLocal();
+    await LocalNotificationService.initializeLocal();
+    try {
+      await _firebaseMessaging.requestPermission();
+    } catch (error) {
+      debugPrint('Firebase messaging permission request failed: $error');
+    }
+
+    try {
+      final fCMToken = await _firebaseMessaging.getToken();
+      print('Token:$fCMToken');
+    } catch (error) {
+      debugPrint('Unable to fetch FCM token: $error');
+    }
+
+    try {
+      await initPushNotifications();
+    } catch (error) {
+      debugPrint('Unable to initialize push notifications: $error');
+    }
+
+    try {
+      await _firebaseMessaging.subscribeToTopic(kAllUsersTopic);
+    } catch (error) {
+      debugPrint('Unable to subscribe to $kAllUsersTopic: $error');
+    }
+
+    try {
+      await LocalNotificationScheduler.instance.initialize();
+    } catch (error) {
+      debugPrint('Unable to initialize local reminders: $error');
+    }
   }
 }
 
 class LocalNotificationService {
-  // inside  class create instance of FlutterLocalNotificationsPlugin see below
+  static FlutterLocalNotificationsPlugin get _notificationsPlugin =>
+      LocalNotificationScheduler.instance.plugin;
 
-  static final FlutterLocalNotificationsPlugin _notificationsPlugin =
-      FlutterLocalNotificationsPlugin();
-
-  // after this create a method initialize to initialize localnotification
-
-  static void initializeLocal() {
-    // initializationSettings  for Android
+  static Future<void> initializeLocal() async {
     const InitializationSettings initializationSettings =
         InitializationSettings(
       android: AndroidInitializationSettings("@drawable/ic_notification"),
+      iOS: IOSInitializationSettings(),
     );
 
-    _notificationsPlugin.initialize(
+    await _notificationsPlugin.initialize(
       initializationSettings,
-      onSelectNotification: (String? imageUrl) async {
+      onSelectNotification: (String? payload) async {
         print("onSelectNotification");
-        if (imageUrl != null && imageUrl.isNotEmpty) {
-          print("Router Value1234 $imageUrl");
-
-          navigatorKey.currentState!.canPop()
-              ? navigatorKey.currentState?.popAndPushNamed(
-                  NotificationScreen.route,
-                  arguments: imageUrl)
-              : navigatorKey.currentState
-                  ?.pushNamed(NotificationScreen.route, arguments: imageUrl);
-        }
+        handleLocalNotificationTap(payload);
       },
     );
-  }
 
-  // after initialize we create channel in createAndDisplayNotification method
+    final launchDetails =
+        await _notificationsPlugin.getNotificationAppLaunchDetails();
+    if (launchDetails?.didNotificationLaunchApp ?? false) {
+      handleLocalNotificationTap(launchDetails?.payload);
+    }
+  }
 
   static void createAndDisplayNotification(RemoteMessage message) async {
     try {

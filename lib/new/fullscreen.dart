@@ -7,6 +7,7 @@ import 'package:flutter_wallpaper_manager/flutter_wallpaper_manager.dart';
 import 'package:image_gallery_saver/image_gallery_saver.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:shiv_wallpaper/new/dialog_screen.dart';
+import 'package:shiv_wallpaper/new/local_notification_scheduler.dart';
 
 class Fullscreen extends StatelessWidget {
   const Fullscreen({required this.url, Key? key}) : super(key: key);
@@ -16,18 +17,21 @@ class Fullscreen extends StatelessWidget {
         .get(url, options: Options(responseType: ResponseType.bytes));
     await ImageGallerySaver.saveImage(Uint8List.fromList(response.data),
         quality: 60, name: "jai_mahadev");
+    await LocalNotificationScheduler.instance.schedulePostEngagementFollowUp();
   }
 
   setWallpaper() async {
     int location = WallpaperManager.HOME_SCREEN;
     var file = await DefaultCacheManager().getSingleFile(url);
     WallpaperManager.setWallpaperFromFile(file.path, location);
+    await LocalNotificationScheduler.instance.schedulePostEngagementFollowUp();
   }
 
   setLockScreen() async {
     int location = WallpaperManager.LOCK_SCREEN;
     var file = await DefaultCacheManager().getSingleFile(url);
     WallpaperManager.setWallpaperFromFile(file.path, location);
+    await LocalNotificationScheduler.instance.schedulePostEngagementFollowUp();
   }
 
   @override
@@ -64,12 +68,12 @@ class Fullscreen extends StatelessWidget {
                   ElevatedButton(
                     style: ButtonStyle(
                         shape:
-                            MaterialStateProperty.all<RoundedRectangleBorder>(
+                            WidgetStateProperty.all<RoundedRectangleBorder>(
                                 RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10.0),
                                     side: BorderSide(color: Colors.amber))),
                         backgroundColor:
-                            MaterialStateProperty.all<Color>(Colors.blue)),
+                            WidgetStateProperty.all<Color>(Colors.blue)),
                     onPressed: () {
                       optionDialog(
                         context: context,
