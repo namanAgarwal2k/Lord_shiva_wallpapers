@@ -190,6 +190,11 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
   Future<void> purchase(String sku) async {
     // Overnight demo/sandbox handler. Live StoreKit 2 / Play Billing IDs
     // are swapped during founder morning review.
+    if (_adsBlocked) {
+      throw StateError(
+        'Sanctum Pass purchases stay disabled in release until live billing IDs or ALLOW_DEMO_MONETIZATION=true.',
+      );
+    }
     if (sku != MonetizationIds.monthlySku &&
         sku != MonetizationIds.yearlySku &&
         sku != MonetizationIds.festivalSku) {

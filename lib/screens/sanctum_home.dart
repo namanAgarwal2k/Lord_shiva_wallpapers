@@ -254,7 +254,12 @@ class _Rail extends StatelessWidget {
                 return GestureDetector(
                   onTap: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => DarshanViewer(wallpaper: item)),
+                      MaterialPageRoute(
+                        builder: (_) => DarshanViewer(
+                          wallpaper: item,
+                          heroTag: 'darshan-$heroPrefix-${item.id}',
+                        ),
+                      ),
                     );
                   },
                   child: SizedBox(

@@ -1,8 +1,19 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:shiv_wallpaper/services/catalogue_service.dart';
 import 'package:shiv_wallpaper/theme/sanctum_theme.dart';
+
+Uint8List? decodeDataUrl(String url) {
+  final comma = url.indexOf(',');
+  if (comma < 0 || comma == url.length - 1) return null;
+  try {
+    return base64Decode(url.substring(comma + 1));
+  } on FormatException {
+    return null;
+  }
+}
 
 class WallpaperArtImage extends StatelessWidget {
   const WallpaperArtImage({
@@ -24,9 +35,12 @@ class WallpaperArtImage extends StatelessWidget {
       );
     }
     if (url.startsWith('data:image')) {
-      final comma = url.indexOf(',');
+      final bytes = decodeDataUrl(url);
+      if (bytes == null) {
+        return const ColoredBox(color: SanctumColors.charcoal);
+      }
       return Image.memory(
-        base64Decode(url.substring(comma + 1)),
+        bytes,
         fit: fit,
         errorBuilder: (_, __, ___) => const ColoredBox(color: SanctumColors.charcoal),
       );
@@ -47,8 +61,11 @@ ImageProvider wallpaperImageProvider(String url) {
     return AssetImage(WallpaperArt.assetPath(url));
   }
   if (url.startsWith('data:image')) {
-    final comma = url.indexOf(',');
-    return MemoryImage(base64Decode(url.substring(comma + 1)));
+    final bytes = decodeDataUrl(url);
+    if (bytes != null) return MemoryImage(bytes);
   }
-  return NetworkImage(url);
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return NetworkImage(url);
+  }
+  return const AssetImage('assets/logo.png');
 }

@@ -14,9 +14,10 @@ import 'package:shiv_wallpaper/theme/sanctum_theme.dart';
 import 'package:shiv_wallpaper/widgets/wallpaper_art.dart';
 
 class DarshanViewer extends StatefulWidget {
-  const DarshanViewer({super.key, required this.wallpaper});
+  const DarshanViewer({super.key, required this.wallpaper, this.heroTag});
 
   final WallpaperItem wallpaper;
+  final String? heroTag;
 
   @override
   State<DarshanViewer> createState() => _DarshanViewerState();
@@ -60,7 +61,7 @@ class _DarshanViewerState extends State<DarshanViewer> {
         fit: StackFit.expand,
         children: [
           Hero(
-            tag: 'darshan-${widget.wallpaper.id}',
+            tag: widget.heroTag ?? 'darshan-${widget.wallpaper.id}',
             child: Transform.translate(
               offset: widget.wallpaper.isLive
                   ? Offset(_parallax.dx * 16, _parallax.dy * 16)
@@ -200,6 +201,9 @@ class _DarshanViewerState extends State<DarshanViewer> {
     }
     if (url.startsWith('data:image')) {
       final comma = url.indexOf(',');
+      if (comma < 0) {
+        throw StateError('Wallpaper data URL is malformed.');
+      }
       return Uint8List.fromList(base64Decode(url.substring(comma + 1)));
     }
     final client = HttpClient();
