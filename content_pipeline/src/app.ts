@@ -8,14 +8,12 @@ import type {
   WallpaperItem,
 } from "./types";
 
-const DEMO_TOKEN = "DEMO_ADMIN_TOKEN_CHANGE_ME";
-
-function json(data: unknown, status = 200, extra: HeadersInit = {}): Response {
+function json(data: unknown, status = 200, extra: HeadersInit = {}, cache = "no-store"): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": status === 200 ? "public, max-age=60" : "no-store",
+      "cache-control": status === 200 ? cache : "no-store",
       ...extra,
     },
   });
@@ -26,9 +24,20 @@ function unauthorized(): Response {
 }
 
 function requireAdmin(request: Request, env: PipelineEnv): boolean {
-  const expected = env.ADMIN_API_TOKEN || DEMO_TOKEN;
+  const expected = env.ADMIN_API_TOKEN;
+  if (!expected) return false;
   const header = request.headers.get("authorization") || "";
   return header === `Bearer ${expected}`;
+}
+
+function publishableImageUrl(url: string | undefined): boolean {
+  if (!url) return false;
+  return url.startsWith("https://") || url.startsWith("http://") || url.startsWith("data:image") || url.startsWith("asset://");
+}
+
+function dataUrlFromBase64(raw: string): string {
+  if (raw.startsWith("data:image")) return raw;
+  return `data:image/jpeg;base64,${raw}`;
 }
 
 function nowIso(): string {
@@ -58,6 +67,24 @@ function mockMantra(mood: string): DailyMantraCard {
     },
     wallpaperId: "pending",
   };
+}
+
+async function imageToDataUrl(image: unknown): Promise<string | null> {
+  if (!image) return null;
+  if (typeof image === "string") {
+    if (image.startsWith("data:image") || image.startsWith("https://")) return image;
+    return dataUrlFromBase64(image);
+  }
+  if (image instanceof ArrayBuffer) {
+    const bytes = new Uint8Array(image);
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return `data:image/png;base64,${btoa(binary)}`;
+  }
+  if (typeof image === "object" && image && "image" in image) {
+    return imageToDataUrl((image as { image: unknown }).image);
+  }
+  return null;
 }
 
 async function generateDraft(env: PipelineEnv, mood: string): Promise<DraftItem> {
@@ -108,9 +135,14 @@ async function generateDraft(env: PipelineEnv, mood: string): Promise<DraftItem>
 
   if (env.AI) {
     try {
-      await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+      const image = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
         prompt: `Dignified AMOLED 9:16 Lord Shiva darshan, true black background, sacred gold crescent and trishul, mood ${mood}, no text, no gore, traditional iconography.`,
       });
+      const encoded = await imageToDataUrl(image);
+      if (encoded) {
+        wallpaper.imageUrl = encoded;
+        wallpaper.ultraHdUrl = encoded;
+      }
     } catch {
       // Image generation is best-effort on the free tier; the draft still queues.
     }
@@ -142,7 +174,7 @@ export async function handleRequest(request: Request, env: PipelineEnv): Promise
     const catalogue = await store.getCatalogue();
     const errors = validateCatalogue(catalogue);
     if (errors.length) return json({ error: "invalid catalogue", errors }, 500);
-    return json(catalogue, 200, { etag: `"${catalogue.updatedAt}"` });
+    return json(catalogue, 200, { etag: `"${catalogue.updatedAt}"` }, "public, max-age=60");
   }
 
   if (path.startsWith("/api/admin")) {
@@ -173,7 +205,9 @@ export async function handleRequest(request: Request, env: PipelineEnv): Promise
         id: String(body.id || id("manual-wallpaper")),
         title: (body.title as WallpaperItem["title"]) || { en: "Manual Darshan", hi: "मैनुअल दर्शन" },
         collectionId: String(body.collectionId || "adiyogi-minimal"),
-        imageUrl: String(body.imageUrl || body.imageBase64 || "draft://manual"),
+        imageUrl: typeof body.imageBase64 === "string" && body.imageBase64
+          ? dataUrlFromBase64(body.imageBase64)
+          : String(body.imageUrl || "draft://manual"),
         ultraHdUrl: (body.ultraHdUrl as string) || null,
         liveMotionUrl: (body.liveMotionUrl as string) || null,
         type: (body.type as WallpaperItem["type"]) || "static_4k",
@@ -189,10 +223,21 @@ export async function handleRequest(request: Request, env: PipelineEnv): Promise
       draft.mantra = body.mantra as DailyMantraCard;
     }
     if (body.publish === true) {
+      if (draft.wallpaper && !publishableImageUrl(draft.wallpaper.imageUrl)) {
+        return json({ error: "wallpaper image is not publishable" }, 422);
+      }
       const catalogue = await store.getCatalogue();
-      if (draft.wallpaper) catalogue.wallpapers.push(draft.wallpaper);
-      if (draft.mantra) catalogue.dailyMantras.push(draft.mantra);
+      if (draft.wallpaper) {
+        catalogue.wallpapers = catalogue.wallpapers.filter((item) => item.id !== draft.wallpaper!.id);
+        catalogue.wallpapers.push(draft.wallpaper);
+      }
+      if (draft.mantra) {
+        catalogue.dailyMantras = catalogue.dailyMantras.filter((item) => item.id !== draft.mantra!.id);
+        catalogue.dailyMantras.push(draft.mantra);
+      }
       catalogue.updatedAt = nowIso();
+      const errors = validateCatalogue(catalogue);
+      if (errors.length) return json({ error: "publish would invalidate catalogue", errors }, 422);
       await store.setCatalogue(catalogue);
       return json({ published: true, catalogueUpdatedAt: catalogue.updatedAt }, 201);
     }
@@ -211,6 +256,9 @@ export async function handleRequest(request: Request, env: PipelineEnv): Promise
     if (!draft) return json({ error: "draft not found" }, 404);
     const catalogue = await store.getCatalogue();
     if (draft.wallpaper) {
+      if (!publishableImageUrl(draft.wallpaper.imageUrl)) {
+        return json({ error: "draft image is not publishable" }, 422);
+      }
       catalogue.wallpapers = catalogue.wallpapers.filter((item) => item.id !== draft.wallpaper!.id);
       catalogue.wallpapers.push(draft.wallpaper);
     }

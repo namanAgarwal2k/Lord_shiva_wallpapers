@@ -1,15 +1,24 @@
 import { handleRequest, runWeeklyCron } from "./app";
-import { MemoryStore } from "./memory_store";
+import { storeFromEnv } from "./kv_store";
 import seed from "../seed/catalogue.json";
 import type { Catalogue, PipelineEnv } from "./types";
 
-const memory = new MemoryStore(seed as Catalogue);
+type WorkerBindings = PipelineEnv & {
+  CATALOGUE_KV?: {
+    get(key: string): Promise<string | null>;
+    put(key: string, value: string): Promise<void>;
+  };
+};
+
+function storeFor(env: WorkerBindings) {
+  return env.STORE ?? storeFromEnv(env.CATALOGUE_KV, seed as Catalogue);
+}
 
 export default {
-  async fetch(request: Request, env: PipelineEnv): Promise<Response> {
-    return handleRequest(request, { ...env, STORE: env.STORE ?? memory });
+  async fetch(request: Request, env: WorkerBindings): Promise<Response> {
+    return handleRequest(request, { ...env, STORE: storeFor(env) });
   },
-  async scheduled(_event: ScheduledEvent, env: PipelineEnv): Promise<void> {
-    await runWeeklyCron({ ...env, STORE: env.STORE ?? memory });
+  async scheduled(_event: ScheduledEvent, env: WorkerBindings): Promise<void> {
+    await runWeeklyCron({ ...env, STORE: storeFor(env) });
   },
 };

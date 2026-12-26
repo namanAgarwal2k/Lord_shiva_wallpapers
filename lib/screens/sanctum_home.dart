@@ -43,7 +43,7 @@ class SanctumHome extends StatelessWidget {
               ),
             ),
           ),
-          if (festival != null)
+          if (festival != null && _festivalIsActive(festival))
             SliverToBoxAdapter(child: _FestivalBanner(festival: festival, locale: app.localeCode)),
           SliverToBoxAdapter(
             child: _MantraCard(
@@ -65,6 +65,7 @@ class SanctumHome extends StatelessWidget {
                 title: app.localeCode == 'hi' ? 'सहेजे दर्शन' : 'Saved Darshan',
                 items: app.savedWallpapers,
                 locale: app.localeCode,
+                heroPrefix: 'saved',
               ),
             ),
           for (final collection in [...catalogue.collections]..sort((a, b) => a.order.compareTo(b.order)))
@@ -73,6 +74,7 @@ class SanctumHome extends StatelessWidget {
                 title: collection.title.resolve(app.localeCode),
                 items: catalogue.wallpapersIn(collection.id),
                 locale: app.localeCode,
+                heroPrefix: collection.id,
               ),
             ),
           const SliverToBoxAdapter(child: SizedBox(height: 28)),
@@ -80,6 +82,15 @@ class SanctumHome extends StatelessWidget {
       ),
     );
   }
+}
+
+bool _festivalIsActive(FestivalBanner festival) {
+  final now = DateTime.now();
+  final start = DateTime.tryParse(festival.startsAt);
+  final end = DateTime.tryParse(festival.endsAt);
+  if (start != null && now.isBefore(start)) return false;
+  if (end != null && now.isAfter(end)) return false;
+  return true;
 }
 
 class _FestivalBanner extends StatelessWidget {
@@ -207,11 +218,17 @@ class _MantraCard extends StatelessWidget {
 }
 
 class _Rail extends StatelessWidget {
-  const _Rail({required this.title, required this.items, required this.locale});
+  const _Rail({
+    required this.title,
+    required this.items,
+    required this.locale,
+    required this.heroPrefix,
+  });
 
   final String title;
   final List<WallpaperItem> items;
   final String locale;
+  final String heroPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +264,7 @@ class _Rail extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Hero(
-                            tag: 'darshan-${item.id}',
+                            tag: 'darshan-$heroPrefix-${item.id}',
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(16),
                               child: WallpaperArtImage(url: item.imageUrl),

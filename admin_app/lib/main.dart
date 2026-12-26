@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:image_picker/image_picker.dart';
@@ -183,6 +186,14 @@ class _DraftQueueScreenState extends State<DraftQueueScreen> {
       body: FutureBuilder<List<DraftItem>>(
         future: _future,
         builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('Could not load drafts: ${snapshot.error}', style: const TextStyle(color: _ash)),
+              ),
+            );
+          }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator(color: _gold));
           }
@@ -213,8 +224,14 @@ class _DraftQueueScreenState extends State<DraftQueueScreen> {
                         children: [
                           FilledButton(
                             onPressed: () async {
-                              await widget.client.approve(draft.id);
-                              await _reload();
+                              try {
+                                await widget.client.approve(draft.id);
+                                await _reload();
+                              } catch (error) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
+                                }
+                              }
                             },
                             style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: _black),
                             child: const Text('Approve & Publish'),
@@ -222,8 +239,14 @@ class _DraftQueueScreenState extends State<DraftQueueScreen> {
                           const SizedBox(width: 8),
                           OutlinedButton(
                             onPressed: () async {
-                              await widget.client.reject(draft.id);
-                              await _reload();
+                              try {
+                                await widget.client.reject(draft.id);
+                                await _reload();
+                              } catch (error) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
+                                }
+                              }
                             },
                             child: const Text('Reject'),
                           ),
@@ -295,6 +318,11 @@ class _UploadScreenState extends State<UploadScreen> {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: () async {
+              if (_imagePath == null) {
+                setState(() => _status = 'Pick an image before uploading');
+                return;
+              }
+              final bytes = await File(_imagePath!).readAsBytes();
               await widget.client.uploadWallpaper({
                 'title': {'en': _en.text, 'hi': _hi.text},
                 'collectionId': _collection,
@@ -302,7 +330,7 @@ class _UploadScreenState extends State<UploadScreen> {
                 'depthReady': _depth,
                 'isPremium': _premium,
                 'tags': ['manual'],
-                'imageUrl': _imagePath ?? 'draft://manual',
+                'imageBase64': base64Encode(bytes),
               });
               setState(() => _status = 'Saved to draft queue for review');
             },

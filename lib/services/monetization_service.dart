@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -41,15 +42,20 @@ abstract class ISanctumPassService {
 
 class DemoGuard {
   static bool get usingDemoIds {
-    final android = MonetizationIds.liveRewardedAndroid ==
+    if (kDemoTestOnly) return true;
+    if (!kIsWeb && Platform.isIOS) {
+      return MonetizationIds.liveRewardedIos == MonetizationIds.demoRewardedIos;
+    }
+    return MonetizationIds.liveRewardedAndroid ==
         MonetizationIds.demoRewardedAndroid;
-    final ios =
-        MonetizationIds.liveRewardedIos == MonetizationIds.demoRewardedIos;
-    return android || ios || kDemoTestOnly;
+  }
+
+  static bool releaseBlocksDemoIds({required bool isRelease}) {
+    return isRelease && usingDemoIds && !kAllowDemoMonetization;
   }
 
   static void assertReleaseSafe({required bool isRelease}) {
-    if (isRelease && usingDemoIds && !kAllowDemoMonetization) {
+    if (releaseBlocksDemoIds(isRelease: isRelease)) {
       throw StateError(
         'Release builds refuse DEMO_TEST_ONLY AdMob/IAP IDs unless ALLOW_DEMO_MONETIZATION=true.',
       );
@@ -78,15 +84,19 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
 
   bool get showDemoBadge => !kReleaseMode && DemoGuard.usingDemoIds;
 
+  bool _adsBlocked = false;
+
   Future<void> init() async {
-    DemoGuard.assertReleaseSafe(isRelease: kReleaseMode);
+    // Keep the catalogue usable even when a release build still has demo IDs.
+    // Ads/IAP stay disabled until live IDs or ALLOW_DEMO_MONETIZATION are set.
+    _adsBlocked = DemoGuard.releaseBlocksDemoIds(isRelease: kReleaseMode);
     _prefs ??= await SharedPreferences.getInstance();
     _passActive = _prefs!.getBool(_passKey) ?? false;
     final until = _prefs!.getString(_adFreeKey);
     _adFreeUntil = until == null ? null : DateTime.tryParse(until);
     _unlockedPremium.addAll(_prefs!.getStringList(_unlockKey) ?? const []);
     _watermarkRemoved = _prefs!.getBool(_watermarkKey) ?? false;
-    if (enableAds && !kIsWeb) {
+    if (enableAds && !_adsBlocked && !kIsWeb) {
       try {
         await MobileAds.instance.initialize();
         await _loadRewarded();
@@ -144,6 +154,7 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
   @override
   Future<bool> showOptInRewarded() async {
     if (_passActive) return true;
+    if (_adsBlocked) return false;
     if (!enableAds) {
       // Test/demo path: treat the opt-in as granted after the user asked.
       return true;
@@ -154,22 +165,25 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
     }
     final ready = _rewarded;
     if (ready == null) return false;
+    final finished = Completer<bool>();
     var earned = false;
     ready.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
         _rewarded = null;
         _loadRewarded();
+        if (!finished.isCompleted) finished.complete(earned);
       },
       onAdFailedToShowFullScreenContent: (ad, error) {
         ad.dispose();
         _rewarded = null;
+        if (!finished.isCompleted) finished.complete(false);
       },
     );
     await ready.show(onUserEarnedReward: (_, __) {
       earned = true;
     });
-    return earned;
+    return finished.future;
   }
 
   @override

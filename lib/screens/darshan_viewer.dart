@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -196,7 +198,25 @@ class _DarshanViewerState extends State<DarshanViewer> {
       final data = await rootBundle.load(WallpaperArt.assetPath(url));
       return data.buffer.asUint8List();
     }
-    throw StateError('Remote apply is available after the wallpaper is cached.');
+    if (url.startsWith('data:image')) {
+      final comma = url.indexOf(',');
+      return Uint8List.fromList(base64Decode(url.substring(comma + 1)));
+    }
+    final client = HttpClient();
+    try {
+      final request = await client.getUrl(Uri.parse(url));
+      final response = await request.close();
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw StateError('Wallpaper download failed (${response.statusCode}).');
+      }
+      final builder = BytesBuilder(copy: false);
+      await for (final chunk in response) {
+        builder.add(chunk);
+      }
+      return builder.takeBytes();
+    } finally {
+      client.close(force: true);
+    }
   }
 
   Future<void> _apply(SanctumController app, WallpaperTarget target) async {
@@ -219,6 +239,11 @@ class _DarshanViewerState extends State<DarshanViewer> {
   }
 
   Future<void> _saveIos(SanctumController app) async {
+    if (widget.wallpaper.isPremium &&
+        !app.monetization.isWallpaperUnlocked(widget.wallpaper.id, isPremium: true)) {
+      final ok = await app.monetization.unlockPremiumWallpaper(widget.wallpaper.id);
+      if (!ok) return;
+    }
     try {
       final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
       await app.wallpaperApply.saveToPhotos(file);

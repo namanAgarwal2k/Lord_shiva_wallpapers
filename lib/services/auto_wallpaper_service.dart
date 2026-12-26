@@ -13,8 +13,23 @@ const festivalTask = 'festival_auto_wallpaper';
 @pragma('vm:entry-point')
 void autoWallpaperCallbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
-    // Background apply is best-effort. OEM battery savers fall back to the
-    // local notification scheduled by AutoWallpaperService.
+    final notifications = FlutterLocalNotificationsPlugin();
+    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    await notifications.initialize(const InitializationSettings(android: android));
+    final somwar = task == somwarTask;
+    await notifications.show(
+      somwar ? 108 : 109,
+      somwar ? 'Somwar Darshan' : 'Festival Darshan',
+      somwar
+          ? "Today's Somwar Darshan is ready — tap to apply"
+          : "Today's festival wallpaper is ready — tap to apply",
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'sanctum_auto_wallpaper',
+          'Somwar & Festival Darshan',
+        ),
+      ),
+    );
     return true;
   });
 }

@@ -68,6 +68,9 @@ export function validateCatalogue(input: unknown): string[] {
     if (!HEX.test(catalogue.activeFestival.accentHex)) {
       errors.push("festival accentHex must be #RRGGBB");
     }
+    if (!collectionIds.has(catalogue.activeFestival.featuredCollectionId)) {
+      errors.push("festival featuredCollectionId is unknown");
+    }
   }
   return errors;
 }

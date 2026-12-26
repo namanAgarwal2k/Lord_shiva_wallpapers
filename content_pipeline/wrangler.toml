@@ -7,3 +7,8 @@ crons = ["0 2 * * 0"]
 
 [vars]
 DEMO_TEST_ONLY = "true"
+
+# Bind a real KV namespace before any production deploy. Overnight builds stay undeployed.
+# [[kv_namespaces]]
+# binding = "CATALOGUE_KV"
+# id = "REPLACE_AFTER_FOUNDER_CREATES_NAMESPACE"

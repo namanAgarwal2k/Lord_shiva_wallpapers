@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shiva_shared/shiva_shared.dart';
 import 'package:shiv_wallpaper/services/auto_wallpaper_service.dart';
 import 'package:shiv_wallpaper/services/catalogue_service.dart';
@@ -43,6 +44,8 @@ class SanctumController extends ChangeNotifier {
       await japa.init();
       await autoWallpaper.init();
       await favorites.init();
+      final prefs = await SharedPreferences.getInstance();
+      localeCode = prefs.getString('sanctum_locale') ?? 'en';
       final loaded = await catalogueService.load(refreshRemote: refreshRemote);
       catalogue = loaded.catalogue;
       source = loaded.source;
@@ -57,6 +60,9 @@ class SanctumController extends ChangeNotifier {
   void setLocale(String code) {
     localeCode = code;
     notifyListeners();
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setString('sanctum_locale', code);
+    });
   }
 
   void refresh() => notifyListeners();

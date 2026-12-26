@@ -26,7 +26,9 @@ import Photos
       }
       PHPhotoLibrary.requestAuthorization { status in
         guard status == .authorized || status == .limited else {
-          result(FlutterError(code: "PHOTOS", message: "Photo access denied", details: nil))
+          DispatchQueue.main.async {
+            result(FlutterError(code: "PHOTOS", message: "Photo access denied", details: nil))
+          }
           return
         }
         PHPhotoLibrary.shared().performChanges({

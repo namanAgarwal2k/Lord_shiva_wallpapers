@@ -60,6 +60,17 @@ describe("content pipeline", () => {
     };
     assert.equal(drafts.drafts.length, 1);
 
+    const blocked = await handleRequest(
+      req(`/api/admin/drafts/${payload.draft.id}/approve`, { method: "POST" }, "DEMO_ADMIN_TOKEN_CHANGE_ME"),
+      runtime,
+    );
+    assert.equal(blocked.status, 422);
+
+    const pending = await runtime.STORE!.getDraft(payload.draft.id);
+    pending!.wallpaper!.imageUrl = "https://cdn.example/ai.jpg";
+    pending!.wallpaper!.ultraHdUrl = "https://cdn.example/ai.jpg";
+    await runtime.STORE!.putDraft(pending!);
+
     const approved = await handleRequest(
       req(`/api/admin/drafts/${payload.draft.id}/approve`, { method: "POST" }, "DEMO_ADMIN_TOKEN_CHANGE_ME"),
       runtime,
