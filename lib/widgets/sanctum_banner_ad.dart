@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shiv_wallpaper/app_scope.dart';
@@ -17,9 +19,11 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
   static const _horizontalPadding = 8.0;
 
   BannerAd? _banner;
+  Timer? _retry;
   bool _loaded = false;
   bool _requested = false;
   bool _failed = false;
+  int _failures = 0;
 
   @override
   void didChangeDependencies() {
@@ -29,6 +33,7 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
 
   @override
   void dispose() {
+    _retry?.cancel();
     _banner?.dispose();
     _banner = null;
     super.dispose();
@@ -52,7 +57,7 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
     final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
     if (!mounted) return;
     if (size == null) {
-      _failed = true;
+      _scheduleRetry();
       return;
     }
     late final BannerAd banner;
@@ -66,6 +71,8 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
           setState(() {
             _banner = ad as BannerAd;
             _loaded = true;
+            _failed = false;
+            _failures = 0;
           });
         },
         onAdFailedToLoad: (ad, error) {
@@ -75,8 +82,8 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
           if (!mounted) return;
           setState(() {
             _loaded = false;
-            _failed = true;
           });
+          _scheduleRetry();
         },
       ),
     );
@@ -84,12 +91,27 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
     await banner.load();
   }
 
+  void _scheduleRetry() {
+    _failed = true;
+    _requested = false;
+    _failures += 1;
+    _retry?.cancel();
+    final seconds = (15 * _failures).clamp(15, 60);
+    _retry = Timer(Duration(seconds: seconds), () {
+      if (!mounted) return;
+      _failed = false;
+      _syncBanner();
+    });
+  }
+
   void _disposeBanner() {
+    _retry?.cancel();
     _banner?.dispose();
     _banner = null;
     _loaded = false;
     _requested = false;
     _failed = false;
+    _failures = 0;
   }
 
   @override
