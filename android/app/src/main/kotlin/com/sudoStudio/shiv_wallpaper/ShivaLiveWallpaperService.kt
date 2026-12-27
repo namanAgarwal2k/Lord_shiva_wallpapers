@@ -1,0 +1,123 @@
+package com.sudoStudio.shiv_wallpaper
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.os.Handler
+import android.os.Looper
+import android.service.wallpaper.WallpaperService
+import android.view.SurfaceHolder
+import java.io.File
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.sin
+
+class ShivaLiveWallpaperService : WallpaperService() {
+    override fun onCreateEngine(): Engine = ShivaEngine()
+
+    inner class ShivaEngine : Engine() {
+        private val handler = Handler(Looper.getMainLooper())
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val gold = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#D4AF37")
+            style = Paint.Style.FILL
+        }
+        private var visible = false
+        private var frame = 0
+        private var bitmap: Bitmap? = null
+
+        private val drawFrame = object : Runnable {
+            override fun run() {
+                draw()
+                if (visible) {
+                    handler.postDelayed(this, 33L)
+                }
+            }
+        }
+
+        override fun onVisibilityChanged(visible: Boolean) {
+            this.visible = visible
+            if (visible) {
+                reload()
+                handler.post(drawFrame)
+            } else {
+                handler.removeCallbacks(drawFrame)
+            }
+        }
+
+        override fun onSurfaceDestroyed(holder: SurfaceHolder) {
+            super.onSurfaceDestroyed(holder)
+            visible = false
+            handler.removeCallbacks(drawFrame)
+        }
+
+        private fun reload() {
+            val file = imageFile(applicationContext)
+            bitmap = if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
+        }
+
+        private fun draw() {
+            val holder = surfaceHolder
+            var canvas: Canvas? = null
+            try {
+                canvas = holder.lockCanvas()
+                if (canvas == null) return
+                canvas.drawColor(Color.parseColor("#050508"))
+                val image = bitmap
+                if (image != null) {
+                    val dest = centerCropRect(image.width, image.height, canvas.width, canvas.height)
+                    canvas.drawBitmap(image, null, dest, paint)
+                }
+                drawAura(canvas)
+                drawParticles(canvas)
+            } finally {
+                if (canvas != null) {
+                    holder.unlockCanvasAndPost(canvas)
+                }
+            }
+            frame += 1
+        }
+
+        private fun drawAura(canvas: Canvas) {
+            val breath = 0.5f + 0.5f * sin(frame / 28.0).toFloat()
+            gold.alpha = (40 + breath * 50).toInt()
+            canvas.drawCircle(
+                canvas.width * 0.5f,
+                canvas.height * 0.36f,
+                canvas.width * (0.28f + breath * 0.05f),
+                gold,
+            )
+        }
+
+        private fun drawParticles(canvas: Canvas) {
+            gold.alpha = 180
+            for (i in 0 until 18) {
+                val x = ((i * 97) % max(canvas.width, 1)).toFloat()
+                val y = ((frame * (2 + i % 3) + i * 53) % max(canvas.height, 1)).toFloat()
+                val radius = 2.2f + (i % 3)
+                canvas.drawCircle(x + cos((frame + i).toDouble()).toFloat() * 6f, y, radius, gold)
+            }
+        }
+
+        private fun centerCropRect(srcW: Int, srcH: Int, dstW: Int, dstH: Int): Rect {
+            val scale = max(dstW.toFloat() / srcW.toFloat(), dstH.toFloat() / srcH.toFloat())
+            val scaledW = (srcW * scale).toInt()
+            val scaledH = (srcH * scale).toInt()
+            val left = (dstW - scaledW) / 2
+            val top = (dstH - scaledH) / 2
+            return Rect(left, top, left + scaledW, top + scaledH)
+        }
+    }
+
+    companion object {
+        fun imageFile(context: Context): File = File(context.filesDir, "live_wallpaper.jpg")
+
+        fun storeImage(context: Context, source: File) {
+            source.copyTo(imageFile(context), overwrite = true)
+        }
+    }
+}

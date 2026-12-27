@@ -28,6 +28,10 @@ class WallpaperApplyService {
     });
   }
 
+  Future<void> applyLiveAndroid(File file) async {
+    await _channel.invokeMethod('setLiveWallpaper', {'path': file.path});
+  }
+
   Future<void> saveToPhotos(File file) async {
     await _channel.invokeMethod('saveToPhotos', {'path': file.path});
   }

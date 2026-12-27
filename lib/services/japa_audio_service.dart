@@ -35,6 +35,7 @@ class JapaAudioService {
   int _streakDays = 0;
   String? _lastCompletedDate;
   String _loop = 'om';
+  bool hapticsEnabled = true;
 
   static const loops = {
     'om': 'audio/om_namah_shivaya.wav',
@@ -75,15 +76,19 @@ class JapaAudioService {
     await _player?.stop();
   }
 
-  Future<JapaState> tapBead() async {
+  Future<JapaState> tapBead({bool haptics = true}) async {
     _rollDayIfNeeded();
     if (_bead >= 108) {
       _bead = 0;
     }
     _bead += 1;
-    await HapticFeedback.selectionClick();
+    if (haptics) {
+      await HapticFeedback.selectionClick();
+    }
     if (_bead == 108) {
-      await HapticFeedback.heavyImpact();
+      if (haptics) {
+        await HapticFeedback.heavyImpact();
+      }
       await _completeMala();
     }
     await _persist();

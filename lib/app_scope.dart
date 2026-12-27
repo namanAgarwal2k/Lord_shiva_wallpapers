@@ -35,6 +35,8 @@ class SanctumController extends ChangeNotifier {
   String source = 'bundled';
   bool ready = false;
   String? error;
+  bool japaHaptics = true;
+  bool clockPreviewDefault = true;
 
   String t(String key) => SanctumCopy.t(key, localeCode);
 
@@ -46,6 +48,9 @@ class SanctumController extends ChangeNotifier {
       await favorites.init();
       final prefs = await SharedPreferences.getInstance();
       localeCode = prefs.getString('sanctum_locale') ?? 'en';
+      japaHaptics = prefs.getBool('japa_haptics') ?? true;
+      clockPreviewDefault = prefs.getBool('lock_clock_preview') ?? true;
+      japa.hapticsEnabled = japaHaptics;
       final loaded = await catalogueService.load(refreshRemote: refreshRemote);
       catalogue = loaded.catalogue;
       source = loaded.source;
@@ -66,6 +71,21 @@ class SanctumController extends ChangeNotifier {
   }
 
   void refresh() => notifyListeners();
+
+  Future<void> setJapaHaptics(bool enabled) async {
+    japaHaptics = enabled;
+    japa.hapticsEnabled = enabled;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('japa_haptics', enabled);
+  }
+
+  Future<void> setClockPreviewDefault(bool enabled) async {
+    clockPreviewDefault = enabled;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('lock_clock_preview', enabled);
+  }
 
   DailyMantraCard get todayMantra =>
       catalogue!.mantraForDate(DateTime.now());

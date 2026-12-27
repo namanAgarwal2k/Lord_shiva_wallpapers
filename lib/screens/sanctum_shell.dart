@@ -5,6 +5,7 @@ import 'package:shiv_wallpaper/screens/japa_screen.dart';
 import 'package:shiv_wallpaper/screens/sanctum_home.dart';
 import 'package:shiv_wallpaper/screens/settings_screen.dart';
 import 'package:shiv_wallpaper/theme/sanctum_theme.dart';
+import 'package:shiv_wallpaper/widgets/sanctum_surface.dart';
 import 'package:shiv_wallpaper/widgets/shimmer.dart';
 
 class SanctumShell extends StatefulWidget {
@@ -44,7 +45,7 @@ class _SanctumShellState extends State<SanctumShell> {
 
     return Scaffold(
       backgroundColor: SanctumColors.amoled,
-      body: SafeArea(child: pages[_index]),
+      body: SanctumSurface(child: SafeArea(child: pages[_index])),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (value) => setState(() => _index = value),

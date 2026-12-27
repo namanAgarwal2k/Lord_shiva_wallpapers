@@ -73,6 +73,19 @@ class SanctumCopy {
       'hi': 'निःशुल्क निर्यात में हल्का वॉटरमार्क रहता है।',
     },
     'adFree': {'en': '24h Ad-Free Darshan', 'hi': '24 घंटे विज्ञापन-मुक्त दर्शन'},
+    'japaHaptics': {'en': 'Japa haptics', 'hi': 'जप कंपन'},
+    'clockPreviewDefault': {
+      'en': 'Lock-screen clock preview default',
+      'hi': 'लॉक-स्क्रीन घड़ी पूर्वावलोकन डिफ़ॉल्ट',
+    },
+    'passDemo': {
+      'en': 'Shiva Sanctum Pass (Demo)',
+      'hi': 'शिव सैंक्टम पास (डेमो)',
+    },
+    'setLiveWallpaper': {
+      'en': 'Set Live Wallpaper',
+      'hi': 'लाइव वॉलपेपर लगाएँ',
+    },
     'filterAll': {'en': 'All', 'hi': 'सभी'},
     'filter4k': {'en': '4K', 'hi': '4K'},
     'filterDepth': {'en': 'Depth-Ready', 'hi': 'डेप्थ-रेडी'},

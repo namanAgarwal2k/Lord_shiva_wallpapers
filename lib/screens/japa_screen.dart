@@ -35,16 +35,12 @@ class _JapaScreenState extends State<JapaScreen> {
                 children: [
                   Text(
                     app.localeCode == 'hi' ? 'जप और मंत्र' : 'Japa & Mantra',
-                    style: const TextStyle(
-                      color: SanctumColors.gold,
-                      fontSize: 24,
-                      fontFamily: 'Georgia',
-                    ),
+                    style: SanctumTheme.display(size: 26),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     '${app.t('streak')}: ${state.streakDays}',
-                    style: const TextStyle(color: SanctumColors.ash),
+                    style: SanctumTheme.ui(color: SanctumColors.ash, size: 15),
                   ),
                   const SizedBox(height: 16),
                   Wrap(
@@ -78,7 +74,7 @@ class _JapaScreenState extends State<JapaScreen> {
                   const Spacer(),
                   GestureDetector(
                     onTap: () async {
-                      await app.japa.tapBead();
+                      await app.japa.tapBead(haptics: app.japaHaptics);
                       if (mounted) setState(() {});
                     },
                     child: Container(
@@ -104,7 +100,7 @@ class _JapaScreenState extends State<JapaScreen> {
                               style: const TextStyle(
                                 color: SanctumColors.gold,
                                 fontSize: 56,
-                                fontFamily: 'Georgia',
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             const Text('/ 108', style: TextStyle(color: SanctumColors.ash)),

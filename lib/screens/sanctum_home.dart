@@ -4,8 +4,9 @@ import 'package:shiv_wallpaper/app_scope.dart';
 import 'package:shiv_wallpaper/screens/darshan_viewer.dart';
 import 'package:shiv_wallpaper/screens/status_card_screen.dart';
 import 'package:shiv_wallpaper/theme/sanctum_theme.dart';
-import 'package:shiv_wallpaper/widgets/ambient_glow.dart';
+import 'package:shiv_wallpaper/widgets/sanctum_surface.dart';
 import 'package:shiv_wallpaper/widgets/wallpaper_art.dart';
+import 'package:shiv_wallpaper/widgets/wallpaper_card.dart';
 
 class SanctumHome extends StatelessWidget {
   const SanctumHome({super.key});
@@ -17,7 +18,7 @@ class SanctumHome extends StatelessWidget {
     final mantra = app.todayMantra;
     final wallpaper = app.wallpaperFor(mantra) ?? catalogue.wallpapers.first;
     final festival = catalogue.activeFestival;
-    return AmbientGlow(
+    return SanctumSurface(
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
@@ -28,16 +29,12 @@ class SanctumHome extends StatelessWidget {
                 children: [
                   Text(
                     SanctumCopy.t('appTitle', app.localeCode),
-                    style: const TextStyle(
-                      color: SanctumColors.gold,
-                      fontSize: 26,
-                      fontFamily: 'Georgia',
-                    ),
+                    style: SanctumTheme.display(size: 26),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     app.source == 'bundled' ? app.t('offlineReady') : '4K Darshan & Mantra',
-                    style: const TextStyle(color: SanctumColors.ash),
+                    style: SanctumTheme.ui(color: SanctumColors.ash, size: 15),
                   ),
                 ],
               ),
@@ -165,10 +162,7 @@ class _MantraCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-      decoration: BoxDecoration(
-        color: SanctumColors.charcoal,
-        borderRadius: BorderRadius.circular(24),
-      ),
+      decoration: SanctumTheme.cardDecoration(radius: 24),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -190,10 +184,10 @@ class _MantraCard extends StatelessWidget {
                 Text(
                   mantra.sanskrit,
                   softWrap: true,
-                  style: const TextStyle(color: SanctumColors.ivory, fontSize: 22, fontFamily: 'Georgia'),
+                  style: SanctumTheme.display(color: SanctumColors.ivory, size: 22),
                 ),
                 const SizedBox(height: 4),
-                Text(mantra.transliteration, style: const TextStyle(color: SanctumColors.ash)),
+                Text(mantra.transliteration, style: SanctumTheme.ui(color: SanctumColors.ash, size: 15)),
                 const SizedBox(height: 8),
                 Text(mantra.meaning.resolve(locale), style: const TextStyle(color: SanctumColors.ivory)),
                 const SizedBox(height: 12),
@@ -240,7 +234,7 @@ class _Rail extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-            child: Text(title, style: const TextStyle(color: SanctumColors.ivory, fontSize: 18)),
+            child: Text(title, style: SanctumTheme.ui(size: 18, weight: FontWeight.w700)),
           ),
           SizedBox(
             height: 210,
@@ -268,12 +262,11 @@ class _Rail extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Hero(
-                            tag: 'darshan-$heroPrefix-${item.id}',
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: WallpaperArtImage(url: item.imageUrl),
-                            ),
+                          child: WallpaperCard(
+                            url: item.imageUrl,
+                            live: item.isLive,
+                            heroTag: 'darshan-$heroPrefix-${item.id}',
+                            radius: 16,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -281,7 +274,7 @@ class _Rail extends StatelessWidget {
                           item.title.resolve(locale),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: SanctumColors.ash, fontSize: 12),
+                          style: SanctumTheme.ui(color: SanctumColors.ash, size: 13),
                         ),
                       ],
                     ),

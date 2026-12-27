@@ -40,7 +40,7 @@ class _StatusCardScreenState extends State<StatusCardScreen> {
     final app = SanctumScope.of(context);
     final watermark = !app.monetization.watermarkRemoved;
     return Scaffold(
-      backgroundColor: SanctumColors.amoled,
+      backgroundColor: SanctumColors.charcoal,
       appBar: AppBar(title: Text(app.t('shareStatus'))),
       body: ListView(
         padding: const EdgeInsets.all(20),

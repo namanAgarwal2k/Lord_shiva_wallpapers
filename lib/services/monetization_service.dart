@@ -210,6 +210,17 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
     _passActive = _prefs!.getBool(_passKey) ?? false;
   }
 
+  Future<void> setDemoPass(bool active) async {
+    if (_adsBlocked && !kDemoTestOnly) {
+      throw StateError(
+        'Sanctum Pass purchases stay disabled in release until live billing IDs or ALLOW_DEMO_MONETIZATION=true.',
+      );
+    }
+    _prefs ??= await SharedPreferences.getInstance();
+    _passActive = active;
+    await _prefs?.setBool(_passKey, active);
+  }
+
   Future<void> _loadRewarded() async {
     final unitId = Platform.isIOS
         ? MonetizationIds.liveRewardedIos

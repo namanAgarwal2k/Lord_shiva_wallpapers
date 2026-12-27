@@ -11,6 +11,7 @@ import 'package:shiv_wallpaper/app_scope.dart';
 import 'package:shiv_wallpaper/services/catalogue_service.dart';
 import 'package:shiv_wallpaper/services/wallpaper_apply_service.dart';
 import 'package:shiv_wallpaper/theme/sanctum_theme.dart';
+import 'package:shiv_wallpaper/widgets/live_darshan.dart';
 import 'package:shiv_wallpaper/widgets/wallpaper_art.dart';
 
 class DarshanViewer extends StatefulWidget {
@@ -25,6 +26,7 @@ class DarshanViewer extends StatefulWidget {
 
 class _DarshanViewerState extends State<DarshanViewer> {
   bool _clockPreview = true;
+  bool _clockReady = false;
   Offset _parallax = Offset.zero;
   StreamSubscription<AccelerometerEvent>? _sensor;
 
@@ -53,6 +55,10 @@ class _DarshanViewerState extends State<DarshanViewer> {
   @override
   Widget build(BuildContext context) {
     final app = SanctumScope.of(context);
+    if (!_clockReady) {
+      _clockPreview = app.clockPreviewDefault;
+      _clockReady = true;
+    }
     final title = widget.wallpaper.title.resolve(app.localeCode);
     final saved = app.favorites.contains(widget.wallpaper.id);
     return Scaffold(
@@ -62,15 +68,9 @@ class _DarshanViewerState extends State<DarshanViewer> {
         children: [
           Hero(
             tag: widget.heroTag ?? 'darshan-${widget.wallpaper.id}',
-            child: Transform.translate(
-              offset: widget.wallpaper.isLive
-                  ? Offset(_parallax.dx * 16, _parallax.dy * 16)
-                  : Offset.zero,
-              child: Transform.scale(
-                scale: widget.wallpaper.isLive ? 1.08 : 1,
-                child: WallpaperArtImage(url: widget.wallpaper.imageUrl),
-              ),
-            ),
+            child: widget.wallpaper.isLive
+                ? LiveDarshan(url: widget.wallpaper.imageUrl, parallax: _parallax)
+                : WallpaperArtImage(url: widget.wallpaper.imageUrl),
           ),
           if (_clockPreview) const _LockClockOverlay(),
           SafeArea(
@@ -165,6 +165,11 @@ class _DarshanViewerState extends State<DarshanViewer> {
                 const SizedBox(width: 8),
                 Expanded(child: _action(app.t('both'), () => _apply(app, WallpaperTarget.both))),
               ],
+            ),
+          if (Platform.isAndroid && widget.wallpaper.isLive)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: _action(app.t('setLiveWallpaper'), () => _applyLive(app)),
             )
           else
             _action(app.t('savePhotos'), () => _saveIos(app)),
@@ -235,6 +240,25 @@ class _DarshanViewerState extends State<DarshanViewer> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(app.t('setWallpaper'))),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
+    }
+  }
+
+  Future<void> _applyLive(SanctumController app) async {
+    if (widget.wallpaper.isPremium &&
+        !app.monetization.isWallpaperUnlocked(widget.wallpaper.id, isPremium: true)) {
+      final ok = await app.monetization.unlockPremiumWallpaper(widget.wallpaper.id);
+      if (!ok) return;
+    }
+    try {
+      final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
+      await app.wallpaperApply.applyLiveAndroid(file);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(app.t('setLiveWallpaper'))),
       );
     } catch (error) {
       if (!mounted) return;
