@@ -24,6 +24,7 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
   bool _requested = false;
   bool _failed = false;
   int _failures = 0;
+  int _generation = 0;
 
   @override
   void didChangeDependencies() {
@@ -33,6 +34,7 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
 
   @override
   void dispose() {
+    _generation += 1;
     _retry?.cancel();
     _banner?.dispose();
     _banner = null;
@@ -43,19 +45,20 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
     final app = SanctumScope.of(context);
     final ads = app.monetization.ads;
     if (!app.monetization.shouldShowAds || !ads.isReady) {
-      if (_banner != null || _loaded || _requested) {
+      if (_banner != null || _loaded || _requested || _failed || _retry != null) {
         _disposeBanner();
         if (mounted) setState(() {});
       }
       return;
     }
     if (_requested || _failed) return;
+    final generation = ++_generation;
     _requested = true;
     final width = (MediaQuery.sizeOf(context).width - (_horizontalPadding * 2))
         .truncate()
         .clamp(1, 10000);
     final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
-    if (!mounted) return;
+    if (!mounted || generation != _generation) return;
     if (size == null) {
       _scheduleRetry();
       return;
@@ -67,7 +70,11 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
-          if (!mounted || !identical(_banner, ad)) return;
+          if (!mounted || generation != _generation || !identical(_banner, ad)) {
+            return;
+          }
+          _retry?.cancel();
+          _retry = null;
           setState(() {
             _banner = ad as BannerAd;
             _loaded = true;
@@ -76,7 +83,7 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
           });
         },
         onAdFailedToLoad: (ad, error) {
-          if (!identical(_banner, ad)) return;
+          if (generation != _generation || !identical(_banner, ad)) return;
           ad.dispose();
           _banner = null;
           if (!mounted) return;
@@ -97,15 +104,18 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
     _failures += 1;
     _retry?.cancel();
     final seconds = (15 * _failures).clamp(15, 60);
+    final generation = _generation;
     _retry = Timer(Duration(seconds: seconds), () {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       _failed = false;
       _syncBanner();
     });
   }
 
   void _disposeBanner() {
+    _generation += 1;
     _retry?.cancel();
+    _retry = null;
     _banner?.dispose();
     _banner = null;
     _loaded = false;
