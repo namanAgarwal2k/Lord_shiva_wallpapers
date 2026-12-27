@@ -71,6 +71,19 @@ void main() {
     expect(await ads.showRewarded(), isTrue);
   });
 
+  test('24h ad-free hides banners without granting premium unlocks', () async {
+    SharedPreferences.setMockInitialValues({
+      'ad_free_until': DateTime.now().add(const Duration(hours: 2)).toIso8601String(),
+    });
+    final service = MonetizationService(enableAds: true);
+    await service.init();
+    expect(service.adFreeDarshan, isTrue);
+    expect(service.shouldShowAds, isFalse);
+    expect(service.isWallpaperUnlocked('shiva-006', isPremium: true), isFalse);
+    expect(await service.unlockPremiumWallpaper('shiva-006'), isFalse);
+    expect(service.isWallpaperUnlocked('shiva-006', isPremium: true), isFalse);
+  });
+
   test('JapaAudioService rolls over after bead 108 and tracks a mala', () async {
     SharedPreferences.setMockInitialValues({});
     final japa = JapaAudioService(enableAudio: false);

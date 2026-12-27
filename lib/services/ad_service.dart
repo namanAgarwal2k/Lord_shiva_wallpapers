@@ -14,6 +14,7 @@ class AdService {
   RewardedAd? _rewarded;
   bool _initialized = false;
   bool _loadingRewarded = false;
+  Completer<void>? _preloadWait;
   String? lastError;
 
   bool get isReady => enableAds && _initialized && _supportsMobileAds;
@@ -28,7 +29,7 @@ class AdService {
     try {
       await MobileAds.instance.initialize();
       _initialized = true;
-      await preloadRewarded();
+      unawaited(preloadRewarded());
     } catch (error) {
       lastError = error.toString();
       _initialized = false;
@@ -36,9 +37,14 @@ class AdService {
   }
 
   Future<void> preloadRewarded() async {
-    if (!isReady || _rewarded != null || _loadingRewarded) return;
+    if (!isReady || _rewarded != null) return;
+    if (_loadingRewarded) {
+      await _preloadWait?.future;
+      return;
+    }
     _loadingRewarded = true;
     final loaded = Completer<void>();
+    _preloadWait = loaded;
     try {
       await RewardedAd.load(
         adUnitId: AdConfig.rewardedUnitId,
@@ -60,8 +66,12 @@ class AdService {
     } catch (error) {
       lastError = error.toString();
       _rewarded = null;
+      if (!loaded.isCompleted) loaded.complete();
     } finally {
       _loadingRewarded = false;
+      if (identical(_preloadWait, loaded)) {
+        _preloadWait = null;
+      }
     }
   }
 

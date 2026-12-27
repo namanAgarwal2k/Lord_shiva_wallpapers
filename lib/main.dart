@@ -16,7 +16,6 @@ Future<void> main() async {
     ),
   );
   final ads = AdService();
-  await ads.initialize();
   final controller = SanctumController(
     monetizationService: MonetizationService(ads: ads),
   );

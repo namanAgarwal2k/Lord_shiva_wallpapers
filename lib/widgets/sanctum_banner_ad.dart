@@ -14,9 +14,12 @@ class SanctumBannerAd extends StatefulWidget {
 }
 
 class _SanctumBannerAdState extends State<SanctumBannerAd> {
+  static const _horizontalPadding = 8.0;
+
   BannerAd? _banner;
   bool _loaded = false;
   bool _requested = false;
+  bool _failed = false;
 
   @override
   void didChangeDependencies() {
@@ -27,6 +30,7 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
   @override
   void dispose() {
     _banner?.dispose();
+    _banner = null;
     super.dispose();
   }
 
@@ -40,37 +44,38 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
       }
       return;
     }
-    if (_requested) return;
+    if (_requested || _failed) return;
     _requested = true;
-    final width = MediaQuery.sizeOf(context).width.truncate();
+    final width = (MediaQuery.sizeOf(context).width - (_horizontalPadding * 2))
+        .truncate()
+        .clamp(1, 10000);
     final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
     if (!mounted) return;
     if (size == null) {
-      _requested = false;
+      _failed = true;
       return;
     }
-    final banner = BannerAd(
+    late final BannerAd banner;
+    banner = BannerAd(
       adUnitId: AdConfig.bannerUnitId,
       size: size,
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (ad) {
-          if (!mounted) {
-            ad.dispose();
-            return;
-          }
+          if (!mounted || !identical(_banner, ad)) return;
           setState(() {
             _banner = ad as BannerAd;
             _loaded = true;
           });
         },
         onAdFailedToLoad: (ad, error) {
+          if (!identical(_banner, ad)) return;
           ad.dispose();
+          _banner = null;
           if (!mounted) return;
           setState(() {
-            _banner = null;
             _loaded = false;
-            _requested = false;
+            _failed = true;
           });
         },
       ),
@@ -84,25 +89,20 @@ class _SanctumBannerAdState extends State<SanctumBannerAd> {
     _banner = null;
     _loaded = false;
     _requested = false;
+    _failed = false;
   }
 
   @override
   Widget build(BuildContext context) {
     final app = SanctumScope.of(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncBanner();
-    });
-    if (!app.monetization.shouldShowAds) {
-      return const SizedBox.shrink();
-    }
-    if (!_loaded || _banner == null) {
+    if (!app.monetization.shouldShowAds || !_loaded || _banner == null) {
       return const SizedBox.shrink();
     }
     final banner = _banner!;
     return Container(
       key: const Key('sanctum-banner-ad'),
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      padding: const EdgeInsets.fromLTRB(_horizontalPadding, 6, _horizontalPadding, 6),
       decoration: const BoxDecoration(
         color: SanctumColors.surface,
         border: Border(

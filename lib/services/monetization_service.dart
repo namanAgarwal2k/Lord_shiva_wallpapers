@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shiv_wallpaper/services/ad_config.dart';
@@ -39,12 +37,12 @@ abstract class ISanctumPassService {
 class DemoGuard {
   static bool get usingDemoIds {
     if (kDemoTestOnly) return true;
-    if (!kIsWeb && Platform.isIOS) {
-      return AdConfig.liveRewardedIos == AdConfig.demoRewardedIos &&
-          AdConfig.liveBannerIos == AdConfig.demoBannerIos;
-    }
-    return AdConfig.liveRewardedAndroid == AdConfig.demoRewardedAndroid &&
-        AdConfig.liveBannerAndroid == AdConfig.demoBannerAndroid;
+    return AdConfig.liveAppAndroid == AdConfig.demoAppAndroid ||
+        AdConfig.liveAppIos == AdConfig.demoAppIos ||
+        AdConfig.liveRewardedAndroid == AdConfig.demoRewardedAndroid ||
+        AdConfig.liveRewardedIos == AdConfig.demoRewardedIos ||
+        AdConfig.liveBannerAndroid == AdConfig.demoBannerAndroid ||
+        AdConfig.liveBannerIos == AdConfig.demoBannerIos;
   }
 
   static bool releaseBlocksDemoIds({required bool isRelease}) {
@@ -153,7 +151,7 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
 
   @override
   Future<bool> showOptInRewarded() async {
-    if (_passActive || adFreeDarshan) return true;
+    if (_passActive) return true;
     if (_adsBlocked) return false;
     if (!enableAds) {
       // Test/demo path: treat the opt-in as granted after the user asked.
