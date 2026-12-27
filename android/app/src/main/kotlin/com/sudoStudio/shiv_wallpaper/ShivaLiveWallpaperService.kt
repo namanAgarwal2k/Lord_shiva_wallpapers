@@ -43,6 +43,9 @@ class ShivaLiveWallpaperService : WallpaperService() {
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder)
             register(this)
+            if (!isPreviewActive(applicationContext)) {
+                discardPending(applicationContext)
+            }
         }
 
         override fun onDestroy() {
@@ -78,7 +81,8 @@ class ShivaLiveWallpaperService : WallpaperService() {
 
         private fun reload() {
             val pending = pendingFile(applicationContext)
-            val file = if (pending.exists()) pending else imageFile(applicationContext)
+            val usePending = isPreviewActive(applicationContext) && pending.exists()
+            val file = if (usePending) pending else imageFile(applicationContext)
             bitmap = if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
         }
 
@@ -136,6 +140,8 @@ class ShivaLiveWallpaperService : WallpaperService() {
     }
 
     companion object {
+        private const val PREFS = "shiva_live_wallpaper"
+        private const val KEY_PREVIEW_ACTIVE = "preview_active"
         private val engines = mutableListOf<WeakReference<ShivaEngine>>()
 
         fun imageFile(context: Context): File = File(context.filesDir, "live_wallpaper.jpg")
@@ -144,6 +150,7 @@ class ShivaLiveWallpaperService : WallpaperService() {
 
         fun storePending(context: Context, source: File) {
             source.copyTo(pendingFile(context), overwrite = true)
+            setPreviewActive(context, true)
             notifyEngines()
         }
 
@@ -153,12 +160,26 @@ class ShivaLiveWallpaperService : WallpaperService() {
                 pending.copyTo(imageFile(context), overwrite = true)
                 pending.delete()
             }
+            setPreviewActive(context, false)
             notifyEngines()
         }
 
         fun discardPending(context: Context) {
             pendingFile(context).delete()
+            setPreviewActive(context, false)
             notifyEngines()
+        }
+
+        fun isPreviewActive(context: Context): Boolean {
+            return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_PREVIEW_ACTIVE, false)
+        }
+
+        private fun setPreviewActive(context: Context, active: Boolean) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(KEY_PREVIEW_ACTIVE, active)
+                .apply()
         }
 
         private fun register(engine: ShivaEngine) {

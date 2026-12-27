@@ -68,33 +68,28 @@ class MainActivity : FlutterActivity() {
                             )
                             return@setMethodCallHandler
                         }
-                        val path = call.argument<String>("path") ?: ""
-                        ShivaLiveWallpaperService.storePending(applicationContext, File(path))
-                        pendingLiveResult = result
-                        liveWasOurs = isOurLiveWallpaper()
-                        liveRequestActive = true
-                        persistLiveRequestState()
-                        if (liveWasOurs) {
-                            ShivaLiveWallpaperService.commitPending(applicationContext)
-                        }
-                        val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
-                            putExtra(
-                                WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-                                ComponentName(
-                                    applicationContext,
-                                    ShivaLiveWallpaperService::class.java,
-                                ),
-                            )
-                        }
                         try {
+                            val path = call.argument<String>("path") ?: ""
+                            ShivaLiveWallpaperService.storePending(applicationContext, File(path))
+                            pendingLiveResult = result
+                            liveWasOurs = isOurLiveWallpaper()
+                            liveRequestActive = true
+                            persistLiveRequestState()
+                            if (liveWasOurs) {
+                                ShivaLiveWallpaperService.commitPending(applicationContext)
+                            }
+                            val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
+                                putExtra(
+                                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                                    ComponentName(
+                                        applicationContext,
+                                        ShivaLiveWallpaperService::class.java,
+                                    ),
+                                )
+                            }
                             startActivityForResult(intent, LIVE_WALLPAPER_REQUEST)
                         } catch (error: Exception) {
-                            if (!liveWasOurs) {
-                                ShivaLiveWallpaperService.discardPending(applicationContext)
-                            }
-                            pendingLiveResult = null
-                            liveRequestActive = false
-                            persistLiveRequestState()
+                            abortLiveRequest()
                             result.error("WALLPAPER", error.message, null)
                         }
                     }
@@ -121,6 +116,9 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             } catch (error: Exception) {
+                if (call.method == "setLiveWallpaper" && pendingLiveResult === result) {
+                    abortLiveRequest()
+                }
                 result.error("WALLPAPER", error.message, null)
             }
         }
@@ -133,12 +131,14 @@ class MainActivity : FlutterActivity() {
             val ours = isOurLiveWallpaper()
             if (ours) {
                 ShivaLiveWallpaperService.commitPending(applicationContext)
-            } else if (!liveWasOurs) {
+            } else {
                 ShivaLiveWallpaperService.discardPending(applicationContext)
             }
             liveRequestActive = false
             liveWasOurs = false
             persistLiveRequestState()
+        } else if (!liveRequestActive) {
+            ShivaLiveWallpaperService.discardPending(applicationContext)
         }
     }
 
@@ -154,10 +154,18 @@ class MainActivity : FlutterActivity() {
         }
         if (confirmed) {
             ShivaLiveWallpaperService.commitPending(applicationContext)
-        } else if (!liveWasOurs) {
+        } else {
             ShivaLiveWallpaperService.discardPending(applicationContext)
         }
         finishLiveRequest(confirmed)
+    }
+
+    private fun abortLiveRequest() {
+        ShivaLiveWallpaperService.discardPending(applicationContext)
+        pendingLiveResult = null
+        liveRequestActive = false
+        liveWasOurs = false
+        persistLiveRequestState()
     }
 
     private fun isOurLiveWallpaper(): Boolean {
