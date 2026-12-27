@@ -1,0 +1,3 @@
+# Copy to .dev.vars for local Wrangler only. Never commit real secrets.
+ADMIN_API_TOKEN=DEMO_ADMIN_TOKEN_CHANGE_ME
+DEMO_TEST_ONLY=true

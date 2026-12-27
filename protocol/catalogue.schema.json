@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sudo.studio/protocol/catalogue.schema.json",
+  "title": "Lord Shiva Wallpapers Catalogue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "updatedAt", "collections", "wallpapers", "dailyMantras"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 2 },
+    "updatedAt": { "type": "string", "minLength": 1 },
+    "activeFestival": { "$ref": "#/$defs/FestivalBanner" },
+    "collections": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/CollectionItem" }
+    },
+    "wallpapers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/WallpaperItem" }
+    },
+    "dailyMantras": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/DailyMantraCard" }
+    }
+  },
+  "$defs": {
+    "LocalizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "hi"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "hi": { "type": "string", "minLength": 1 }
+      }
+    },
+    "FestivalBanner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "badge", "title", "accentHex", "featuredCollectionId", "startsAt", "endsAt"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "badge": { "$ref": "#/$defs/LocalizedText" },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "accentHex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "featuredCollectionId": { "type": "string", "minLength": 1 },
+        "startsAt": { "type": "string", "minLength": 1 },
+        "endsAt": { "type": "string", "minLength": 1 }
+      }
+    },
+    "CollectionItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "subtitle", "coverUrl", "order"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "subtitle": { "$ref": "#/$defs/LocalizedText" },
+        "coverUrl": { "type": "string", "minLength": 1 },
+        "order": { "type": "integer" }
+      }
+    },
+    "WallpaperItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "collectionId",
+        "imageUrl",
+        "ultraHdUrl",
+        "liveMotionUrl",
+        "type",
+        "depthReady",
+        "amoledPureBlack",
+        "isPremium",
+        "tags",
+        "createdAt"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "$ref": "#/$defs/LocalizedText" },
+        "collectionId": { "type": "string", "minLength": 1 },
+        "imageUrl": { "type": "string", "minLength": 1 },
+        "ultraHdUrl": { "type": ["string", "null"] },
+        "liveMotionUrl": { "type": ["string", "null"] },
+        "type": { "type": "string", "enum": ["static_hd", "static_4k", "live_parallax"] },
+        "depthReady": { "type": "boolean" },
+        "amoledPureBlack": { "type": "boolean" },
+        "isPremium": { "type": "boolean" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "minLength": 1 }
+      }
+    },
+    "DailyMantraCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "date", "sanskrit", "transliteration", "meaning", "wallpaperId"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "sanskrit": { "type": "string", "minLength": 1 },
+        "transliteration": { "type": "string", "minLength": 1 },
+        "meaning": { "$ref": "#/$defs/LocalizedText" },
+        "wallpaperId": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
