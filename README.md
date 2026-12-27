@@ -19,3 +19,7 @@ samples, guidance on mobile development, and a full API reference.
 
 # Screen Shots
 <img width="246" alt="sw6" src="https://user-images.githubusercontent.com/68550040/161701157-72465ac4-aa36-470a-9267-b6655741f71d.png">
+
+## Cloud images & Cloudflare
+
+The consumer app loads `https://lord-shiva-wallpapers.pages.dev/catalogue.json`, caches it on device, and falls back to the bundled catalogue when the network request fails. Wallpaper images are served from Cloudflare Pages, with bundled copies used when a `/images/v2/` download fails. Admin uploads stay in review until they are approved. Details, hosted paths, and redeploy steps are in [`docs/CLOUD_IMAGES_AND_CLOUDFLARE.md`](docs/CLOUD_IMAGES_AND_CLOUDFLARE.md).

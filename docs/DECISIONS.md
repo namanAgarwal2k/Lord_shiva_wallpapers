@@ -14,3 +14,7 @@
 
 ## 2026-12-27 — macOS Default Cloud/Build Environment
 - **Decision:** Use macOS (`macos-latest` / `platform: "macos"`) as the default cloud/build environment per standing founder rule.
+
+## 2026-12-27 — Cloudflare Pages catalogue and hosted images
+- **Decision:** Serve the consumer catalogue and starter images from the Pages project `lord-shiva-wallpapers`, keep admin publishes in KV `CATALOGUE_KV`, and fall back to the bundled catalogue and `/images/v2/` assets when the network is unavailable. Implementation notes are in `docs/CLOUD_IMAGES_AND_CLOUDFLARE.md`.
+- **Rationale:** Founder asked for cloud-hosted wallpapers without dropping the offline starter pack.

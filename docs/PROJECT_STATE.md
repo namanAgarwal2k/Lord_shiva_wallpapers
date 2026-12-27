@@ -12,6 +12,7 @@
 - Fresh AMOLED starter pack: 24 wallpapers, 6 collection covers, bilingual mantras, offline audio loops.
 - Consumer Quiet Sanctum: 4 tabs, lock-screen clock preview, live parallax, status card export, Somwar scheduler, 108 japa, ethical monetisation guard, favorites, festival countdown, ambient glow.
 - Content pipeline: all 7 endpoints + TypeScript tests.
+- Cloud images: Pages catalogue at `https://lord-shiva-wallpapers.pages.dev/catalogue.json`, documented in `docs/CLOUD_IMAGES_AND_CLOUDFLARE.md`.
 - Private Admin APK project: `com.sudostudio.shivaadmin`.
 - Store kit: `docs/STORE_RELEASE_KIT.md`.
 - CI: `.github/workflows/ci.yml` on `macos-latest`.
