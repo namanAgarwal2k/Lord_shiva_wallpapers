@@ -91,7 +91,7 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
     // Ads/IAP stay disabled until live IDs or ALLOW_DEMO_MONETIZATION are set.
     _adsBlocked = DemoGuard.releaseBlocksDemoIds(isRelease: kReleaseMode);
     _prefs ??= await SharedPreferences.getInstance();
-    _passActive = _prefs!.getBool(_passKey) ?? false;
+    await _restorePass();
     final until = _prefs!.getString(_adFreeKey);
     _adFreeUntil = until == null ? null : DateTime.tryParse(until);
     _unlockedPremium.addAll(_prefs!.getStringList(_unlockKey) ?? const []);
@@ -207,7 +207,23 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
   @override
   Future<void> restore() async {
     _prefs ??= await SharedPreferences.getInstance();
+    await _restorePass();
+  }
+
+  Future<void> _restorePass() async {
+    if (_adsBlocked) {
+      _passActive = false;
+      await _prefs?.setBool(_passKey, false);
+      return;
+    }
     _passActive = _prefs!.getBool(_passKey) ?? false;
+  }
+
+  @visibleForTesting
+  Future<void> restoreWithAdsBlocked(bool blocked) async {
+    _adsBlocked = blocked;
+    _prefs ??= await SharedPreferences.getInstance();
+    await _restorePass();
   }
 
   bool get canToggleDemoPass => !kReleaseMode || kAllowDemoMonetization;

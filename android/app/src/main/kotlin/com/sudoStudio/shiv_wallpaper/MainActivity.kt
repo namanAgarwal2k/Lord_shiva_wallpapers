@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.view.WindowMetrics
@@ -19,8 +20,10 @@ import java.io.FileInputStream
 import kotlin.math.max
 
 class MainActivity : FlutterActivity() {
-    private var pendingLiveResult: MethodChannel.Result? = null
-    private var liveWasOurs = false
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        restoreLiveRequestState()
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -57,12 +60,23 @@ class MainActivity : FlutterActivity() {
                         result.success(true)
                     }
                     "setLiveWallpaper" -> {
+                        if (pendingLiveResult != null || liveRequestActive) {
+                            result.error(
+                                "LIVE_BUSY",
+                                "A live wallpaper request is already in progress",
+                                null,
+                            )
+                            return@setMethodCallHandler
+                        }
                         val path = call.argument<String>("path") ?: ""
                         ShivaLiveWallpaperService.storePending(applicationContext, File(path))
                         pendingLiveResult = result
-                        liveWasOurs = WallpaperManager.getInstance(this)
-                            .wallpaperInfo?.component?.className ==
-                            ShivaLiveWallpaperService::class.java.name
+                        liveWasOurs = isOurLiveWallpaper()
+                        liveRequestActive = true
+                        persistLiveRequestState()
+                        if (liveWasOurs) {
+                            ShivaLiveWallpaperService.commitPending(applicationContext)
+                        }
                         val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
                             putExtra(
                                 WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
@@ -72,7 +86,17 @@ class MainActivity : FlutterActivity() {
                                 ),
                             )
                         }
-                        startActivityForResult(intent, LIVE_WALLPAPER_REQUEST)
+                        try {
+                            startActivityForResult(intent, LIVE_WALLPAPER_REQUEST)
+                        } catch (error: Exception) {
+                            if (!liveWasOurs) {
+                                ShivaLiveWallpaperService.discardPending(applicationContext)
+                            }
+                            pendingLiveResult = null
+                            liveRequestActive = false
+                            persistLiveRequestState()
+                            result.error("WALLPAPER", error.message, null)
+                        }
                     }
                     "saveToPhotos" -> {
                         val path = call.argument<String>("path") ?: ""
@@ -102,19 +126,66 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        restoreLiveRequestState()
+        if (liveRequestActive && pendingLiveResult == null) {
+            val ours = isOurLiveWallpaper()
+            if (ours) {
+                ShivaLiveWallpaperService.commitPending(applicationContext)
+            } else if (!liveWasOurs) {
+                ShivaLiveWallpaperService.discardPending(applicationContext)
+            }
+            liveRequestActive = false
+            liveWasOurs = false
+            persistLiveRequestState()
+        }
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != LIVE_WALLPAPER_REQUEST) return
-        val ours = WallpaperManager.getInstance(this).wallpaperInfo?.component?.className ==
-            ShivaLiveWallpaperService::class.java.name
-        val confirmed = resultCode == RESULT_OK || (!liveWasOurs && ours)
+        restoreLiveRequestState()
+        val ours = isOurLiveWallpaper()
+        val confirmed = if (liveWasOurs) {
+            ours
+        } else {
+            resultCode == RESULT_OK || ours
+        }
         if (confirmed) {
             ShivaLiveWallpaperService.commitPending(applicationContext)
-        } else {
+        } else if (!liveWasOurs) {
             ShivaLiveWallpaperService.discardPending(applicationContext)
         }
-        pendingLiveResult?.success(confirmed)
+        finishLiveRequest(confirmed)
+    }
+
+    private fun isOurLiveWallpaper(): Boolean {
+        return WallpaperManager.getInstance(this).wallpaperInfo?.component?.className ==
+            ShivaLiveWallpaperService::class.java.name
+    }
+
+    private fun persistLiveRequestState() {
+        getSharedPreferences(LIVE_PREFS, MODE_PRIVATE).edit()
+            .putBoolean(KEY_REQUEST_ACTIVE, liveRequestActive)
+            .putBoolean(KEY_WAS_OURS, liveWasOurs)
+            .apply()
+    }
+
+    private fun restoreLiveRequestState() {
+        val prefs = getSharedPreferences(LIVE_PREFS, MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_REQUEST_ACTIVE, false)) {
+            liveRequestActive = true
+            liveWasOurs = prefs.getBoolean(KEY_WAS_OURS, false)
+        }
+    }
+
+    private fun finishLiveRequest(success: Boolean) {
+        pendingLiveResult?.success(success)
         pendingLiveResult = null
+        liveRequestActive = false
+        liveWasOurs = false
+        persistLiveRequestState()
     }
 
     private fun screenSize(): Pair<Int, Int> {
@@ -144,5 +215,12 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val LIVE_WALLPAPER_REQUEST = 7108
+        private const val LIVE_PREFS = "shiva_live_wallpaper"
+        private const val KEY_REQUEST_ACTIVE = "request_active"
+        private const val KEY_WAS_OURS = "was_ours"
+
+        private var pendingLiveResult: MethodChannel.Result? = null
+        private var liveWasOurs = false
+        private var liveRequestActive = false
     }
 }

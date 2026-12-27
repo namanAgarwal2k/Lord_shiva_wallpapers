@@ -33,6 +33,15 @@ void main() {
       () => DemoGuard.assertReleaseSafe(isRelease: true),
       throwsStateError,
     );
+    expect(DemoGuard.releaseBlocksDemoIds(isRelease: true), isTrue);
+    SharedPreferences.setMockInitialValues({'sanctum_pass_active': true});
+    final restored = MonetizationService(enableAds: false);
+    await restored.init();
+    expect(restored.hasPass, isTrue);
+    await restored.restoreWithAdsBlocked(true);
+    expect(restored.hasPass, isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('sanctum_pass_active'), isFalse);
     final service = MonetizationService(enableAds: false);
     await service.init();
     expect(service.isWallpaperUnlocked('shiva-006', isPremium: true), isFalse);

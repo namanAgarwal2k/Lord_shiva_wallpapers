@@ -12,6 +12,7 @@ import android.os.Looper
 import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
 import java.io.File
+import java.lang.ref.WeakReference
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
@@ -39,6 +40,17 @@ class ShivaLiveWallpaperService : WallpaperService() {
             }
         }
 
+        override fun onCreate(surfaceHolder: SurfaceHolder) {
+            super.onCreate(surfaceHolder)
+            register(this)
+        }
+
+        override fun onDestroy() {
+            unregister(this)
+            handler.removeCallbacks(drawFrame)
+            super.onDestroy()
+        }
+
         override fun onVisibilityChanged(visible: Boolean) {
             this.visible = visible
             if (visible) {
@@ -55,8 +67,18 @@ class ShivaLiveWallpaperService : WallpaperService() {
             handler.removeCallbacks(drawFrame)
         }
 
+        fun requestReload() {
+            handler.post {
+                reload()
+                if (visible) {
+                    draw()
+                }
+            }
+        }
+
         private fun reload() {
-            val file = imageFile(applicationContext)
+            val pending = pendingFile(applicationContext)
+            val file = if (pending.exists()) pending else imageFile(applicationContext)
             bitmap = if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
         }
 
@@ -114,12 +136,15 @@ class ShivaLiveWallpaperService : WallpaperService() {
     }
 
     companion object {
+        private val engines = mutableListOf<WeakReference<ShivaEngine>>()
+
         fun imageFile(context: Context): File = File(context.filesDir, "live_wallpaper.jpg")
 
         fun pendingFile(context: Context): File = File(context.filesDir, "live_wallpaper_pending.jpg")
 
         fun storePending(context: Context, source: File) {
             source.copyTo(pendingFile(context), overwrite = true)
+            notifyEngines()
         }
 
         fun commitPending(context: Context) {
@@ -128,10 +153,26 @@ class ShivaLiveWallpaperService : WallpaperService() {
                 pending.copyTo(imageFile(context), overwrite = true)
                 pending.delete()
             }
+            notifyEngines()
         }
 
         fun discardPending(context: Context) {
             pendingFile(context).delete()
+            notifyEngines()
+        }
+
+        private fun register(engine: ShivaEngine) {
+            engines.removeAll { it.get() == null }
+            engines.add(WeakReference(engine))
+        }
+
+        private fun unregister(engine: ShivaEngine) {
+            engines.removeAll { it.get() == null || it.get() === engine }
+        }
+
+        private fun notifyEngines() {
+            engines.removeAll { it.get() == null }
+            engines.forEach { it.get()?.requestReload() }
         }
     }
 }
