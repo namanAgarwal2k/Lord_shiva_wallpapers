@@ -1,7 +1,7 @@
 name: shiv_wallpaper
 description: "Lord Shiva Wallpapers: 4K Darshan and Mantra"
 publish_to: "none"
-version: 4.0.0+20
+version: 4.0.1+21
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -36,7 +36,5 @@ flutter:
   assets:
     - assets/logo.png
     - assets/catalogue/catalogue.json
-    - assets/wallpapers/
     - assets/covers/
-    - assets/audio/
     - protocol/catalogue.schema.json

@@ -9,6 +9,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shiva_shared/shiva_shared.dart';
 import 'package:shiv_wallpaper/app_scope.dart';
 import 'package:shiv_wallpaper/services/catalogue_service.dart';
+import 'package:shiv_wallpaper/services/image_cache_service.dart';
 import 'package:shiv_wallpaper/services/wallpaper_apply_service.dart';
 import 'package:shiv_wallpaper/theme/sanctum_theme.dart';
 import 'package:shiv_wallpaper/widgets/live_darshan.dart';
@@ -236,31 +237,16 @@ class _DarshanViewerState extends State<DarshanViewer> {
       }
       return Uint8List.fromList(base64Decode(url.substring(comma + 1)));
     }
-    final client = HttpClient();
     try {
-      return await _download(client, url);
+      return await ImageCacheService.instance.loadNetworkBytes(url);
     } catch (_) {
-      // Offline: fall back to the bundled copy of this cloud image when present.
       final fallback = WallpaperArt.bundledFallback(url);
-      if (fallback == null) rethrow;
-      final data = await rootBundle.load(fallback);
-      return data.buffer.asUint8List();
-    } finally {
-      client.close(force: true);
+      if (fallback != null) {
+        final data = await rootBundle.load(fallback);
+        return data.buffer.asUint8List();
+      }
+      throw StateError('Connect to the internet to download this wallpaper.');
     }
-  }
-
-  Future<Uint8List> _download(HttpClient client, String url) async {
-    final request = await client.getUrl(Uri.parse(url));
-    final response = await request.close();
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw StateError('Wallpaper download failed (${response.statusCode}).');
-    }
-    final builder = BytesBuilder(copy: false);
-    await for (final chunk in response) {
-      builder.add(chunk);
-    }
-    return builder.takeBytes();
   }
 
   Future<({bool allowed, bool watchedRewarded})> _gateWallpaperAction(

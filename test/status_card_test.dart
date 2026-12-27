@@ -25,7 +25,7 @@ void main() {
               const StatusCardSpec(
                 mantra: mantra,
                 localeCode: 'en',
-                artwork: AssetImage('assets/wallpapers/shiva-001.jpg'),
+                artwork: AssetImage('assets/covers/adiyogi-minimal.jpg'),
                 devoteeName: 'Aarav',
                 includeWatermark: true,
               ),
@@ -63,7 +63,7 @@ void main() {
                 StatusCardSpec(
                   mantra: mantra,
                   localeCode: 'en',
-                  artwork: const AssetImage('assets/wallpapers/shiva-001.jpg'),
+                  artwork: const AssetImage('assets/covers/adiyogi-minimal.jpg'),
                   template: template,
                   greetingLine: 'Shubh Somwar',
                   devoteeName: 'Meera',
@@ -106,7 +106,7 @@ void main() {
               const StatusCardSpec(
                 mantra: mantra,
                 localeCode: 'en',
-                artwork: AssetImage('assets/wallpapers/shiva-001.jpg'),
+                artwork: AssetImage('assets/covers/adiyogi-minimal.jpg'),
                 customSanskrit: 'हर हर महादेव',
                 customMeaning: 'May Lord Shiva bless your Somwar.',
               ),

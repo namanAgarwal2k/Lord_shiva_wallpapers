@@ -22,9 +22,7 @@ void main() {
     expect(result.source, 'bundled');
     expect(result.catalogue.wallpapers.length, 24);
     expect(result.catalogue.collections.length, 6);
-    expect(File('assets/wallpapers/shiva-001.jpg').existsSync(), isTrue);
-    expect(File('assets/audio/om_namah_shivaya.mp3').existsSync(), isTrue);
-    expect(File('assets/audio/shiva_tandav.mp3').existsSync(), isTrue);
+    expect(File('assets/covers/adiyogi-minimal.jpg').existsSync(), isTrue);
   });
 
   test('MonetizationService gates premium wallpapers and status share behind rewarded ads', () async {

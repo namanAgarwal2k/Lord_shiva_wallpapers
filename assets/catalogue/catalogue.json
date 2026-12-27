@@ -27,7 +27,7 @@
         "en": "Pure AMOLED Black",
         "hi": "शुद्ध एमोलेड ब्लैक"
       },
-      "coverUrl": "asset://assets/covers/adiyogi-minimal.jpg",
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/adiyogi-minimal.jpg",
       "order": 1
     },
     {
@@ -40,7 +40,7 @@
         "en": "True black darshan",
         "hi": "सच्चा काला दर्शन"
       },
-      "coverUrl": "asset://assets/covers/amoled-pure-black.jpg",
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/amoled-pure-black.jpg",
       "order": 2
     },
     {
@@ -53,7 +53,7 @@
         "en": "Sacred abodes of Shiva",
         "hi": "शिव के पावन धाम"
       },
-      "coverUrl": "asset://assets/covers/jyotirlinga-twelve.jpg",
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/jyotirlinga-twelve.jpg",
       "order": 3
     },
     {
@@ -66,7 +66,7 @@
         "en": "Himalayan night silence",
         "hi": "हिमालयी रात्रि मौन"
       },
-      "coverUrl": "asset://assets/covers/kailash-cosmic.jpg",
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/kailash-cosmic.jpg",
       "order": 4
     },
     {
@@ -79,7 +79,7 @@
         "en": "Subtle parallax motion",
         "hi": "सूक्ष्म पैरालैक्स गति"
       },
-      "coverUrl": "asset://assets/covers/live-darshan.jpg",
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/live-darshan.jpg",
       "order": 5
     },
     {
@@ -92,7 +92,7 @@
         "en": "Gold emblems on true black",
         "hi": "सच्चे काले पर स्वर्ण प्रतीक"
       },
-      "coverUrl": "asset://assets/covers/trishul-damaru.jpg",
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/trishul-damaru.jpg",
       "order": 6
     }
   ],
@@ -104,8 +104,8 @@
         "hi": "आदियोगी स्थिरता"
       },
       "collectionId": "adiyogi-minimal",
-      "imageUrl": "asset://assets/wallpapers/shiva-001.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-001.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-001.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-001.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -125,8 +125,8 @@
         "hi": "शुद्ध काला चंद्र"
       },
       "collectionId": "amoled-pure-black",
-      "imageUrl": "asset://assets/wallpapers/shiva-002.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-002.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-002.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-002.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -145,8 +145,8 @@
         "hi": "कैलाश चंद्र रात्रि"
       },
       "collectionId": "kailash-cosmic",
-      "imageUrl": "asset://assets/wallpapers/shiva-003.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-003.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-003.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-003.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -166,8 +166,8 @@
         "hi": "सोमनाथ ज्योतिर्लिंग"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-004.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-004.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-004.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-004.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -186,8 +186,8 @@
         "hi": "मल्लिकार्जुन तेज"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-005.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-005.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-005.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-005.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -206,8 +206,8 @@
         "hi": "महाकालेश्वर रात्रि"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-006.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-006.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-006.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-006.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -226,8 +226,8 @@
         "hi": "ॐकारेश्वर शांत जल"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-007.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-007.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-007.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-007.jpg",
       "liveMotionUrl": null,
       "type": "static_hd",
       "depthReady": false,
@@ -246,8 +246,8 @@
         "hi": "केदारनाथ हिम मौन"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-008.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-008.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-008.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-008.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -266,8 +266,8 @@
         "hi": "भीमाशंकर वन अंधकार"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-009.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-009.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-009.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-009.jpg",
       "liveMotionUrl": null,
       "type": "static_hd",
       "depthReady": false,
@@ -286,8 +286,8 @@
         "hi": "काशी विश्वनाथ आभा"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-010.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-010.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-010.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-010.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -306,8 +306,8 @@
         "hi": "त्र्यंबकेश्वर स्रोत"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-011.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-011.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-011.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-011.jpg",
       "liveMotionUrl": null,
       "type": "static_hd",
       "depthReady": true,
@@ -326,8 +326,8 @@
         "hi": "वैद्यनाथ आरोग्य ज्योति"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-012.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-012.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-012.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-012.jpg",
       "liveMotionUrl": null,
       "type": "static_hd",
       "depthReady": false,
@@ -346,8 +346,8 @@
         "hi": "नागेश्वर उषा"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-013.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-013.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-013.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-013.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -366,8 +366,8 @@
         "hi": "रामेश्वरम तट"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-014.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-014.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-014.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-014.jpg",
       "liveMotionUrl": null,
       "type": "static_hd",
       "depthReady": true,
@@ -386,8 +386,8 @@
         "hi": "घृष्णेश्वर शांत ज्योति"
       },
       "collectionId": "jyotirlinga-twelve",
-      "imageUrl": "asset://assets/wallpapers/shiva-015.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-015.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-015.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-015.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -406,8 +406,8 @@
         "hi": "ध्यान रुद्राक्ष"
       },
       "collectionId": "adiyogi-minimal",
-      "imageUrl": "asset://assets/wallpapers/shiva-016.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-016.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-016.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-016.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -426,8 +426,8 @@
         "hi": "सोमवार अभिषेक स्वर्ण"
       },
       "collectionId": "amoled-pure-black",
-      "imageUrl": "asset://assets/wallpapers/shiva-017.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-017.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-017.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-017.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -447,9 +447,9 @@
         "hi": "लाइव दर्शन पैरालैक्स"
       },
       "collectionId": "live-darshan",
-      "imageUrl": "asset://assets/wallpapers/shiva-018.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-018.jpg",
-      "liveMotionUrl": "asset://assets/wallpapers/shiva-018.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-018.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-018.jpg",
+      "liveMotionUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-018.jpg",
       "type": "live_parallax",
       "depthReady": true,
       "amoledPureBlack": true,
@@ -468,9 +468,9 @@
         "hi": "हिमालयी प्रवाह"
       },
       "collectionId": "live-darshan",
-      "imageUrl": "asset://assets/wallpapers/shiva-019.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-019.jpg",
-      "liveMotionUrl": "asset://assets/wallpapers/shiva-019.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-019.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-019.jpg",
+      "liveMotionUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-019.jpg",
       "type": "live_parallax",
       "depthReady": true,
       "amoledPureBlack": true,
@@ -488,8 +488,8 @@
         "hi": "ब्रह्मांडीय कैलाश"
       },
       "collectionId": "kailash-cosmic",
-      "imageUrl": "asset://assets/wallpapers/shiva-020.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-020.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-020.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-020.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -508,8 +508,8 @@
         "hi": "आदियोगी चंद्र आसन"
       },
       "collectionId": "adiyogi-minimal",
-      "imageUrl": "asset://assets/wallpapers/shiva-021.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-021.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-021.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-021.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -528,8 +528,8 @@
         "hi": "विभूति रात्रि क्षेत्र"
       },
       "collectionId": "amoled-pure-black",
-      "imageUrl": "asset://assets/wallpapers/shiva-022.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-022.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-022.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-022.jpg",
       "liveMotionUrl": null,
       "type": "static_hd",
       "depthReady": true,
@@ -548,8 +548,8 @@
         "hi": "पवित्र त्रिशूल स्वर्ण"
       },
       "collectionId": "trishul-damaru",
-      "imageUrl": "asset://assets/wallpapers/shiva-023.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-023.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-023.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-023.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,
@@ -568,8 +568,8 @@
         "hi": "डमरू चंद्र रात्रि"
       },
       "collectionId": "trishul-damaru",
-      "imageUrl": "asset://assets/wallpapers/shiva-024.jpg",
-      "ultraHdUrl": "asset://assets/wallpapers/shiva-024.jpg",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-024.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-024.jpg",
       "liveMotionUrl": null,
       "type": "static_4k",
       "depthReady": true,

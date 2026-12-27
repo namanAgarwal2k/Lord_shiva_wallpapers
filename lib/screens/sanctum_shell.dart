@@ -46,7 +46,11 @@ class _SanctumShellState extends State<SanctumShell> {
 
     return Scaffold(
       backgroundColor: SanctumColors.amoled,
-      body: SanctumSurface(child: SafeArea(child: pages[_index])),
+      body: SanctumSurface(
+        child: SafeArea(
+          child: IndexedStack(index: _index, children: pages),
+        ),
+      ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
