@@ -14,7 +14,10 @@ Check this file and grep the codebase before creating any new model, service, wi
 ## Consumer App Reusable Modules
 - `lib/theme/sanctum_theme.dart` — AMOLED true-black + sacred gold/ash theme tokens and typography.
 - `lib/services/catalogue_service.dart` — Offline-cached Dio client for live `catalogue.json` + bundled starter fallback.
+- `lib/services/ad_config.dart` — Central official AdMob test IDs plus dart-define hooks for the production swap.
+- `lib/services/ad_service.dart` — Mobile Ads init, rewarded preload/show, and test-safe no-op path.
 - `lib/services/monetization_service.dart` — Unified rewarded + Sanctum Pass service with `DEMO_TEST_ONLY` guard.
+- `lib/widgets/sanctum_banner_ad.dart` — Pass-aware anchored banner that collapses when loading, failed, or ad-free.
 - `lib/services/auto_wallpaper_service.dart` — Somwar/festival WorkManager schedule + local notification fallback.
 - `lib/services/japa_audio_service.dart` — Offline ambient loops + 108-bead haptic Japa counter and daily streak.
 - `lib/services/favorites_service.dart` — On-device saved darshan collection.

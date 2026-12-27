@@ -56,6 +56,10 @@ class SanctumCopy {
       'en': 'Watch a short video to unlock',
       'hi': 'अनलॉक करने के लिए छोटा वीडियो देखें',
     },
+    'adUnavailable': {
+      'en': 'The video ad could not load. Please try again in a moment.',
+      'hi': 'वीडियो विज्ञापन लोड नहीं हो सका। कृपया थोड़ी देर बाद फिर कोशिश करें।',
+    },
     'malaComplete': {'en': 'Mala complete', 'hi': 'माला पूर्ण'},
     'streak': {'en': 'Daily mala streak', 'hi': 'दैनिक माला श्रृंखला'},
     'privacy': {'en': 'Privacy & About', 'hi': 'गोपनीयता और परिचय'},

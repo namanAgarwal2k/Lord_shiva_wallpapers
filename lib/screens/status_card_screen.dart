@@ -94,7 +94,14 @@ class _StatusCardScreenState extends State<StatusCardScreen> {
                   ? null
                   : () async {
                       final ok = await app.monetization.unlockWatermarkFreeExport();
-                      if (ok && mounted) setState(() {});
+                      if (!mounted) return;
+                      if (ok) {
+                        setState(() {});
+                      } else {
+                        ScaffoldMessenger.of(this.context).showSnackBar(
+                          SnackBar(content: Text(app.t('adUnavailable'))),
+                        );
+                      }
                     },
               child: Text(app.t('watchToUnlock')),
             ),

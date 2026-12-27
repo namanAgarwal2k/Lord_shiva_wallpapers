@@ -1,9 +1,9 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shiv_wallpaper/services/ad_config.dart';
+import 'package:shiv_wallpaper/services/ad_service.dart';
 
 const bool kDemoTestOnly =
     bool.fromEnvironment('DEMO_TEST_ONLY', defaultValue: true);
@@ -11,19 +11,15 @@ const bool kAllowDemoMonetization =
     bool.fromEnvironment('ALLOW_DEMO_MONETIZATION', defaultValue: false);
 
 class MonetizationIds {
-  static const demoRewardedAndroid = 'ca-app-pub-3940256099942544/5224354917';
-  static const demoRewardedIos = 'ca-app-pub-3940256099942544/1712485313';
-  static const demoAppAndroid = 'ca-app-pub-3940256099942544~3347511713';
-  static const demoAppIos = 'ca-app-pub-3940256099942544~1458002511';
+  static const demoRewardedAndroid = AdConfig.demoRewardedAndroid;
+  static const demoRewardedIos = AdConfig.demoRewardedIos;
+  static const demoAppAndroid = AdConfig.demoAppAndroid;
+  static const demoAppIos = AdConfig.demoAppIos;
+  static const demoBannerAndroid = AdConfig.demoBannerAndroid;
+  static const demoBannerIos = AdConfig.demoBannerIos;
 
-  static const liveRewardedAndroid = String.fromEnvironment(
-    'ADMOB_REWARDED_ANDROID',
-    defaultValue: demoRewardedAndroid,
-  );
-  static const liveRewardedIos = String.fromEnvironment(
-    'ADMOB_REWARDED_IOS',
-    defaultValue: demoRewardedIos,
-  );
+  static const liveRewardedAndroid = AdConfig.liveRewardedAndroid;
+  static const liveRewardedIos = AdConfig.liveRewardedIos;
 
   static const monthlySku = 'sanctum_monthly';
   static const yearlySku = 'sanctum_yearly';
@@ -44,10 +40,11 @@ class DemoGuard {
   static bool get usingDemoIds {
     if (kDemoTestOnly) return true;
     if (!kIsWeb && Platform.isIOS) {
-      return MonetizationIds.liveRewardedIos == MonetizationIds.demoRewardedIos;
+      return AdConfig.liveRewardedIos == AdConfig.demoRewardedIos &&
+          AdConfig.liveBannerIos == AdConfig.demoBannerIos;
     }
-    return MonetizationIds.liveRewardedAndroid ==
-        MonetizationIds.demoRewardedAndroid;
+    return AdConfig.liveRewardedAndroid == AdConfig.demoRewardedAndroid &&
+        AdConfig.liveBannerAndroid == AdConfig.demoBannerAndroid;
   }
 
   static bool releaseBlocksDemoIds({required bool isRelease}) {
@@ -67,11 +64,13 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
   MonetizationService({
     SharedPreferences? prefs,
     this.enableAds = true,
-  }) : _prefs = prefs;
+    AdService? ads,
+  })  : _prefs = prefs,
+        ads = ads ?? AdService(enableAds: enableAds);
 
   SharedPreferences? _prefs;
   final bool enableAds;
-  RewardedAd? _rewarded;
+  final AdService ads;
   bool _passActive = false;
   DateTime? _adFreeUntil;
   final Set<String> _unlockedPremium = {};
@@ -86,6 +85,12 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
 
   bool _adsBlocked = false;
 
+  bool get adsBlocked => _adsBlocked;
+
+  bool get shouldShowAds => enableAds && !_adsBlocked && !adFreeDarshan;
+
+  String? get lastAdError => ads.lastError;
+
   Future<void> init() async {
     // Keep the catalogue usable even when a release build still has demo IDs.
     // Ads/IAP stay disabled until live IDs or ALLOW_DEMO_MONETIZATION are set.
@@ -96,13 +101,8 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
     _adFreeUntil = until == null ? null : DateTime.tryParse(until);
     _unlockedPremium.addAll(_prefs!.getStringList(_unlockKey) ?? const []);
     _watermarkRemoved = _prefs!.getBool(_watermarkKey) ?? false;
-    if (enableAds && !_adsBlocked && !kIsWeb) {
-      try {
-        await MobileAds.instance.initialize();
-        await _loadRewarded();
-      } catch (_) {
-        // Ads stay optional; browsing never depends on them.
-      }
+    if (enableAds && !_adsBlocked) {
+      await ads.initialize();
     }
   }
 
@@ -153,37 +153,13 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
 
   @override
   Future<bool> showOptInRewarded() async {
-    if (_passActive) return true;
+    if (_passActive || adFreeDarshan) return true;
     if (_adsBlocked) return false;
     if (!enableAds) {
       // Test/demo path: treat the opt-in as granted after the user asked.
       return true;
     }
-    final ad = _rewarded;
-    if (ad == null) {
-      await _loadRewarded();
-    }
-    final ready = _rewarded;
-    if (ready == null) return false;
-    final finished = Completer<bool>();
-    var earned = false;
-    ready.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        _rewarded = null;
-        _loadRewarded();
-        if (!finished.isCompleted) finished.complete(earned);
-      },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        ad.dispose();
-        _rewarded = null;
-        if (!finished.isCompleted) finished.complete(false);
-      },
-    );
-    await ready.show(onUserEarnedReward: (_, __) {
-      earned = true;
-    });
-    return finished.future;
+    return ads.showRewarded();
   }
 
   @override
@@ -237,19 +213,5 @@ class MonetizationService implements IRewardedAdService, ISanctumPassService {
     _prefs ??= await SharedPreferences.getInstance();
     _passActive = active;
     await _prefs?.setBool(_passKey, active);
-  }
-
-  Future<void> _loadRewarded() async {
-    final unitId = Platform.isIOS
-        ? MonetizationIds.liveRewardedIos
-        : MonetizationIds.liveRewardedAndroid;
-    await RewardedAd.load(
-      adUnitId: unitId,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => _rewarded = ad,
-        onAdFailedToLoad: (_) => _rewarded = null,
-      ),
-    );
   }
 }

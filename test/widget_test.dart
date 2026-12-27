@@ -46,5 +46,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('मंदिर'), findsOneWidget);
     expect(find.text('गैलरी'), findsOneWidget);
+
+    await tester.tap(find.text('गैलरी'));
+    await tester.pump();
+    expect(find.byKey(const Key('sanctum-banner-ad')), findsNothing);
+    await tester.tap(find.text('जप'));
+    await tester.pump();
+    expect(find.byKey(const Key('sanctum-banner-ad')), findsNothing);
   });
 }

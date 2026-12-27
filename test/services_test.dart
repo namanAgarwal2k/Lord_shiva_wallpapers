@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shiv_wallpaper/services/ad_config.dart';
+import 'package:shiv_wallpaper/services/ad_service.dart';
 import 'package:shiv_wallpaper/services/catalogue_service.dart';
 import 'package:shiv_wallpaper/services/japa_audio_service.dart';
 import 'package:shiv_wallpaper/services/monetization_service.dart';
@@ -54,6 +56,19 @@ void main() {
     expect(service.hasPass, isTrue);
     await service.setDemoPass(false);
     expect(service.hasPass, isFalse);
+  });
+
+  test('AdConfig keeps official Google test IDs and AdService stays inert off-device', () async {
+    expect(AdConfig.demoAppAndroid, 'ca-app-pub-3940256099942544~3347511713');
+    expect(AdConfig.demoAppIos, 'ca-app-pub-3940256099942544~1458002511');
+    expect(AdConfig.demoBannerAndroid, 'ca-app-pub-3940256099942544/6300978111');
+    expect(AdConfig.demoBannerIos, 'ca-app-pub-3940256099942544/2934735716');
+    expect(AdConfig.demoRewardedAndroid, 'ca-app-pub-3940256099942544/5224354917');
+    expect(AdConfig.demoRewardedIos, 'ca-app-pub-3940256099942544/1712485313');
+    final ads = AdService(enableAds: false);
+    await ads.initialize();
+    expect(ads.isReady, isFalse);
+    expect(await ads.showRewarded(), isTrue);
   });
 
   test('JapaAudioService rolls over after bead 108 and tracks a mala', () async {

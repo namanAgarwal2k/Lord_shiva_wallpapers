@@ -232,7 +232,10 @@ class _DarshanViewerState extends State<DarshanViewer> {
     if (widget.wallpaper.isPremium &&
         !app.monetization.isWallpaperUnlocked(widget.wallpaper.id, isPremium: true)) {
       final ok = await app.monetization.unlockPremiumWallpaper(widget.wallpaper.id);
-      if (!ok) return;
+      if (!ok) {
+        _adFailed(app);
+        return;
+      }
     }
     try {
       final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
@@ -251,7 +254,10 @@ class _DarshanViewerState extends State<DarshanViewer> {
     if (widget.wallpaper.isPremium &&
         !app.monetization.isWallpaperUnlocked(widget.wallpaper.id, isPremium: true)) {
       final ok = await app.monetization.unlockPremiumWallpaper(widget.wallpaper.id);
-      if (!ok) return;
+      if (!ok) {
+        _adFailed(app);
+        return;
+      }
     }
     try {
       final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
@@ -278,7 +284,10 @@ class _DarshanViewerState extends State<DarshanViewer> {
     if (widget.wallpaper.isPremium &&
         !app.monetization.isWallpaperUnlocked(widget.wallpaper.id, isPremium: true)) {
       final ok = await app.monetization.unlockPremiumWallpaper(widget.wallpaper.id);
-      if (!ok) return;
+      if (!ok) {
+        _adFailed(app);
+        return;
+      }
     }
     try {
       final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
@@ -289,6 +298,13 @@ class _DarshanViewerState extends State<DarshanViewer> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
     }
+  }
+
+  void _adFailed(SanctumController app) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(app.t('adUnavailable'))),
+    );
   }
 }
 

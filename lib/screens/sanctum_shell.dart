@@ -5,6 +5,7 @@ import 'package:shiv_wallpaper/screens/japa_screen.dart';
 import 'package:shiv_wallpaper/screens/sanctum_home.dart';
 import 'package:shiv_wallpaper/screens/settings_screen.dart';
 import 'package:shiv_wallpaper/theme/sanctum_theme.dart';
+import 'package:shiv_wallpaper/widgets/sanctum_banner_ad.dart';
 import 'package:shiv_wallpaper/widgets/sanctum_surface.dart';
 import 'package:shiv_wallpaper/widgets/shimmer.dart';
 
@@ -46,14 +47,20 @@ class _SanctumShellState extends State<SanctumShell> {
     return Scaffold(
       backgroundColor: SanctumColors.amoled,
       body: SanctumSurface(child: SafeArea(child: pages[_index])),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (value) => setState(() => _index = value),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.temple_hindu_outlined), label: app.t('tabSanctum')),
-          NavigationDestination(icon: const Icon(Icons.grid_view_rounded), label: app.t('tabGallery')),
-          NavigationDestination(icon: const Icon(Icons.self_improvement), label: app.t('tabJapa')),
-          NavigationDestination(icon: const Icon(Icons.workspace_premium_outlined), label: app.t('tabSettings')),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_index == 0 || _index == 1) const SanctumBannerAd(),
+          NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: (value) => setState(() => _index = value),
+            destinations: [
+              NavigationDestination(icon: const Icon(Icons.temple_hindu_outlined), label: app.t('tabSanctum')),
+              NavigationDestination(icon: const Icon(Icons.grid_view_rounded), label: app.t('tabGallery')),
+              NavigationDestination(icon: const Icon(Icons.self_improvement), label: app.t('tabJapa')),
+              NavigationDestination(icon: const Icon(Icons.workspace_premium_outlined), label: app.t('tabSettings')),
+            ],
+          ),
         ],
       ),
     );

@@ -213,11 +213,15 @@ class SettingsScreen extends StatelessWidget {
                 subtitle: Text(app.t('watchToUnlock'), style: SanctumTheme.ui(color: SanctumColors.ash, size: 14)),
                 trailing: const Icon(Icons.play_circle_outline, color: SanctumColors.gold),
                 onTap: () async {
-                  await app.monetization.unlockAdFreeDay();
+                  final ok = await app.monetization.unlockAdFreeDay();
                   app.refresh();
-                  if (context.mounted) {
-                    _toast(context, app.localeCode == 'hi' ? '24 घंटे विज्ञापन-मुक्त' : '24h ad-free darshan');
-                  }
+                  if (!context.mounted) return;
+                  _toast(
+                    context,
+                    ok
+                        ? (app.localeCode == 'hi' ? '24 घंटे विज्ञापन-मुक्त' : '24h ad-free darshan')
+                        : app.t('adUnavailable'),
+                  );
                 },
               ),
               const Divider(color: Color(0x55D4AF37)),
@@ -225,8 +229,8 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 app.localeCode == 'hi'
-                    ? 'यह ऐप बिना लॉगिन चलता है। पसंद स्थानीय रूप से सहेजी जाती हैं। कोई बैनर या जबरन इंटरस्टिशियल नहीं है।'
-                    : 'This app works without login. Preferences stay on device. There are no banner ads and no forced interstitials.',
+                    ? 'यह ऐप बिना लॉगिन चलता है। पसंद स्थानीय रूप से सहेजी जाती हैं। होम और गैलरी पर शांत बैनर दिख सकते हैं। जप और दर्शन पूर्वावलोकन विज्ञापन-मुक्त रहते हैं। कोई जबरन इंटरस्टिशियल नहीं है।'
+                    : 'This app works without login. Preferences stay on device. Quiet banners may appear on Home and Gallery. Japa and wallpaper preview stay ad-free. There are no forced interstitials.',
                 style: SanctumTheme.ui(color: SanctumColors.ash, size: 15, height: 1.45),
               ),
               if (app.monetization.showDemoBadge)

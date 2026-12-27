@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shiv_wallpaper/app_scope.dart';
 import 'package:shiv_wallpaper/screens/sanctum_shell.dart';
+import 'package:shiv_wallpaper/services/ad_service.dart';
+import 'package:shiv_wallpaper/services/monetization_service.dart';
 import 'package:shiv_wallpaper/theme/sanctum_theme.dart';
 
 Future<void> main() async {
@@ -13,7 +15,11 @@ Future<void> main() async {
       statusBarIconBrightness: Brightness.light,
     ),
   );
-  final controller = SanctumController();
+  final ads = AdService();
+  await ads.initialize();
+  final controller = SanctumController(
+    monetizationService: MonetizationService(ads: ads),
+  );
   runApp(SanctumApp(controller: controller));
   await controller.bootstrap();
 }
