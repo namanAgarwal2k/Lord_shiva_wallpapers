@@ -144,4 +144,16 @@ class WallpaperArt {
 
   static String assetPath(String url) =>
       url.startsWith('asset://') ? url.substring('asset://'.length) : url;
+
+  static final RegExp _cloudBundled = RegExp(
+    r'^https?://[^/]+/images/v2/(wallpapers|covers)/([A-Za-z0-9._-]+\.jpg)$',
+  );
+
+  /// Bundled asset that mirrors a cloud image under `/images/v2/`, or null for
+  /// cloud-only images (for example admin uploads under `/media/`).
+  static String? bundledFallback(String url) {
+    final match = _cloudBundled.firstMatch(url);
+    if (match == null) return null;
+    return 'assets/${match.group(1)}/${match.group(2)}';
+  }
 }

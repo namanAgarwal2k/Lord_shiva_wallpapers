@@ -238,19 +238,29 @@ class _DarshanViewerState extends State<DarshanViewer> {
     }
     final client = HttpClient();
     try {
-      final request = await client.getUrl(Uri.parse(url));
-      final response = await request.close();
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw StateError('Wallpaper download failed (${response.statusCode}).');
-      }
-      final builder = BytesBuilder(copy: false);
-      await for (final chunk in response) {
-        builder.add(chunk);
-      }
-      return builder.takeBytes();
+      return await _download(client, url);
+    } catch (_) {
+      // Offline: fall back to the bundled copy of this cloud image when present.
+      final fallback = WallpaperArt.bundledFallback(url);
+      if (fallback == null) rethrow;
+      final data = await rootBundle.load(fallback);
+      return data.buffer.asUint8List();
     } finally {
       client.close(force: true);
     }
+  }
+
+  Future<Uint8List> _download(HttpClient client, String url) async {
+    final request = await client.getUrl(Uri.parse(url));
+    final response = await request.close();
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError('Wallpaper download failed (${response.statusCode}).');
+    }
+    final builder = BytesBuilder(copy: false);
+    await for (final chunk in response) {
+      builder.add(chunk);
+    }
+    return builder.takeBytes();
   }
 
   Future<({bool allowed, bool watchedRewarded})> _gateWallpaperAction(

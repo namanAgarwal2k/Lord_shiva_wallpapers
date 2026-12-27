@@ -46,10 +46,19 @@ class WallpaperArtImage extends StatelessWidget {
       );
     }
     if (url.startsWith('http://') || url.startsWith('https://')) {
+      final fallback = WallpaperArt.bundledFallback(url);
       return Image.network(
         url,
         fit: fit,
-        errorBuilder: (_, __, ___) => const ColoredBox(color: SanctumColors.charcoal),
+        // Offline or failed download: show the bundled copy of the same file when
+        // one ships in the APK, otherwise a neutral placeholder.
+        errorBuilder: (_, __, ___) => fallback == null
+            ? const ColoredBox(color: SanctumColors.charcoal)
+            : Image.asset(
+                fallback,
+                fit: fit,
+                errorBuilder: (_, __, ___) => const ColoredBox(color: SanctumColors.charcoal),
+              ),
       );
     }
     return const ColoredBox(color: SanctumColors.charcoal);

@@ -1,0 +1,664 @@
+{
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-27T00:00:00Z",
+  "activeFestival": {
+    "id": "somwar-special",
+    "badge": {
+      "en": "Somwar Darshan",
+      "hi": "सोमवार दर्शन"
+    },
+    "title": {
+      "en": "Sacred Monday Blessings",
+      "hi": "पावन सोमवार आशीर्वाद"
+    },
+    "accentHex": "#D4AF37",
+    "featuredCollectionId": "adiyogi-minimal",
+    "startsAt": "2026-12-28T00:00:00+05:30",
+    "endsAt": "2026-12-28T23:59:59+05:30"
+  },
+  "collections": [
+    {
+      "id": "adiyogi-minimal",
+      "title": {
+        "en": "Adiyogi Minimal",
+        "hi": "आदियोगी मिनिमल"
+      },
+      "subtitle": {
+        "en": "Pure AMOLED Black",
+        "hi": "शुद्ध एमोलेड ब्लैक"
+      },
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/adiyogi-minimal.jpg",
+      "order": 1
+    },
+    {
+      "id": "amoled-pure-black",
+      "title": {
+        "en": "AMOLED Pure Black",
+        "hi": "एमोलेड प्योर ब्लैक"
+      },
+      "subtitle": {
+        "en": "True black darshan",
+        "hi": "सच्चा काला दर्शन"
+      },
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/amoled-pure-black.jpg",
+      "order": 2
+    },
+    {
+      "id": "jyotirlinga-twelve",
+      "title": {
+        "en": "12 Jyotirlingas",
+        "hi": "१२ ज्योतिर्लिंग"
+      },
+      "subtitle": {
+        "en": "Sacred abodes of Shiva",
+        "hi": "शिव के पावन धाम"
+      },
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/jyotirlinga-twelve.jpg",
+      "order": 3
+    },
+    {
+      "id": "kailash-cosmic",
+      "title": {
+        "en": "Kailash Cosmic",
+        "hi": "कैलाश कॉस्मिक"
+      },
+      "subtitle": {
+        "en": "Himalayan night silence",
+        "hi": "हिमालयी रात्रि मौन"
+      },
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/kailash-cosmic.jpg",
+      "order": 4
+    },
+    {
+      "id": "live-darshan",
+      "title": {
+        "en": "Live Darshan",
+        "hi": "लाइव दर्शन"
+      },
+      "subtitle": {
+        "en": "Subtle parallax motion",
+        "hi": "सूक्ष्म पैरालैक्स गति"
+      },
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/live-darshan.jpg",
+      "order": 5
+    },
+    {
+      "id": "trishul-damaru",
+      "title": {
+        "en": "Sacred Trishul & Damaru",
+        "hi": "पवित्र त्रिशूल और डमरू"
+      },
+      "subtitle": {
+        "en": "Gold emblems on true black",
+        "hi": "सच्चे काले पर स्वर्ण प्रतीक"
+      },
+      "coverUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/covers/trishul-damaru.jpg",
+      "order": 6
+    }
+  ],
+  "wallpapers": [
+    {
+      "id": "shiva-001",
+      "title": {
+        "en": "Adiyogi Stillness",
+        "hi": "आदियोगी स्थिरता"
+      },
+      "collectionId": "adiyogi-minimal",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-001.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-001.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "adiyogi",
+        "amoled",
+        "dhyana"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-002",
+      "title": {
+        "en": "Pure Black Crescent",
+        "hi": "शुद्ध काला चंद्र"
+      },
+      "collectionId": "amoled-pure-black",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-002.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-002.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "amoled",
+        "crescent"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-003",
+      "title": {
+        "en": "Kailash Crescent Night",
+        "hi": "कैलाश चंद्र रात्रि"
+      },
+      "collectionId": "kailash-cosmic",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-003.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-003.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "kailash",
+        "somwar",
+        "amoled"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-004",
+      "title": {
+        "en": "Somnath Jyotirlinga",
+        "hi": "सोमनाथ ज्योतिर्लिंग"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-004.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-004.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "jyotirlinga",
+        "somnath"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-005",
+      "title": {
+        "en": "Mallikarjuna Radiance",
+        "hi": "मल्लिकार्जुन तेज"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-005.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-005.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "jyotirlinga",
+        "mallikarjuna"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-006",
+      "title": {
+        "en": "Mahakaleshwar Night",
+        "hi": "महाकालेश्वर रात्रि"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-006.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-006.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "jyotirlinga",
+        "mahakal"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-007",
+      "title": {
+        "en": "Omkareshwar Still Waters",
+        "hi": "ॐकारेश्वर शांत जल"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-007.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-007.jpg",
+      "liveMotionUrl": null,
+      "type": "static_hd",
+      "depthReady": false,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "jyotirlinga",
+        "omkar"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-008",
+      "title": {
+        "en": "Kedarnath Snow Silence",
+        "hi": "केदारनाथ हिम मौन"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-008.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-008.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "jyotirlinga",
+        "kedarnath"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-009",
+      "title": {
+        "en": "Bhimashankar Forest Dark",
+        "hi": "भीमाशंकर वन अंधकार"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-009.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-009.jpg",
+      "liveMotionUrl": null,
+      "type": "static_hd",
+      "depthReady": false,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "jyotirlinga",
+        "bhimashankar"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-010",
+      "title": {
+        "en": "Kashi Vishwanath Glow",
+        "hi": "काशी विश्वनाथ आभा"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-010.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-010.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "jyotirlinga",
+        "kashi"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-011",
+      "title": {
+        "en": "Trimbakeshwar Source",
+        "hi": "त्र्यंबकेश्वर स्रोत"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-011.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-011.jpg",
+      "liveMotionUrl": null,
+      "type": "static_hd",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "jyotirlinga",
+        "trimbak"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-012",
+      "title": {
+        "en": "Vaidyanath Healing Light",
+        "hi": "वैद्यनाथ आरोग्य ज्योति"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-012.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-012.jpg",
+      "liveMotionUrl": null,
+      "type": "static_hd",
+      "depthReady": false,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "jyotirlinga",
+        "vaidyanath"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-013",
+      "title": {
+        "en": "Nageshwar Dawn",
+        "hi": "नागेश्वर उषा"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-013.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-013.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "jyotirlinga",
+        "nageshwar"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-014",
+      "title": {
+        "en": "Rameshwaram Shore",
+        "hi": "रामेश्वरम तट"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-014.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-014.jpg",
+      "liveMotionUrl": null,
+      "type": "static_hd",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "jyotirlinga",
+        "rameshwaram"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-015",
+      "title": {
+        "en": "Grishneshwar Quiet Flame",
+        "hi": "घृष्णेश्वर शांत ज्योति"
+      },
+      "collectionId": "jyotirlinga-twelve",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-015.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-015.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "jyotirlinga",
+        "grishneshwar"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-016",
+      "title": {
+        "en": "Dhyana Rudraksha",
+        "hi": "ध्यान रुद्राक्ष"
+      },
+      "collectionId": "adiyogi-minimal",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-016.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-016.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "dhyana",
+        "rudraksha"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-017",
+      "title": {
+        "en": "Somwar Abhishek Gold",
+        "hi": "सोमवार अभिषेक स्वर्ण"
+      },
+      "collectionId": "amoled-pure-black",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-017.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-017.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "somwar",
+        "abhishek",
+        "amoled"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-018",
+      "title": {
+        "en": "Live Darshan Parallax",
+        "hi": "लाइव दर्शन पैरालैक्स"
+      },
+      "collectionId": "live-darshan",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-018.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-018.jpg",
+      "liveMotionUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-018.jpg",
+      "type": "live_parallax",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "live",
+        "parallax",
+        "kailash"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-019",
+      "title": {
+        "en": "Himalayan Drift",
+        "hi": "हिमालयी प्रवाह"
+      },
+      "collectionId": "live-darshan",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-019.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-019.jpg",
+      "liveMotionUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-019.jpg",
+      "type": "live_parallax",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "live",
+        "himalaya"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-020",
+      "title": {
+        "en": "Cosmic Kailash Field",
+        "hi": "ब्रह्मांडीय कैलाश"
+      },
+      "collectionId": "kailash-cosmic",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-020.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-020.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "kailash",
+        "cosmic"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-021",
+      "title": {
+        "en": "Adiyogi Crescent Seat",
+        "hi": "आदियोगी चंद्र आसन"
+      },
+      "collectionId": "adiyogi-minimal",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-021.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-021.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "adiyogi",
+        "crescent"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-022",
+      "title": {
+        "en": "Vibhuti Night Field",
+        "hi": "विभूति रात्रि क्षेत्र"
+      },
+      "collectionId": "amoled-pure-black",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-022.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-022.jpg",
+      "liveMotionUrl": null,
+      "type": "static_hd",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "amoled",
+        "vibhuti"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-023",
+      "title": {
+        "en": "Sacred Trishul Gold",
+        "hi": "पवित्र त्रिशूल स्वर्ण"
+      },
+      "collectionId": "trishul-damaru",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-023.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-023.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": true,
+      "tags": [
+        "trishul",
+        "gold"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    },
+    {
+      "id": "shiva-024",
+      "title": {
+        "en": "Damaru Crescent Night",
+        "hi": "डमरू चंद्र रात्रि"
+      },
+      "collectionId": "trishul-damaru",
+      "imageUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-024.jpg",
+      "ultraHdUrl": "https://lord-shiva-wallpapers.pages.dev/images/v2/wallpapers/shiva-024.jpg",
+      "liveMotionUrl": null,
+      "type": "static_4k",
+      "depthReady": true,
+      "amoledPureBlack": true,
+      "isPremium": false,
+      "tags": [
+        "damaru",
+        "crescent"
+      ],
+      "createdAt": "2026-12-27T00:00:00Z"
+    }
+  ],
+  "dailyMantras": [
+    {
+      "id": "mantra-2026-12-27",
+      "date": "2026-12-27",
+      "sanskrit": "ॐ नमः शिवाय",
+      "transliteration": "Om Namah Shivaya",
+      "meaning": {
+        "en": "I bow in stillness to the auspicious inner Self.",
+        "hi": "मैं मंगलमय परम शिव को नमन करता हूँ।"
+      },
+      "wallpaperId": "shiva-001"
+    },
+    {
+      "id": "mantra-2026-12-28",
+      "date": "2026-12-28",
+      "sanskrit": "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्",
+      "transliteration": "Om Tryambakam Yajamahe",
+      "meaning": {
+        "en": "We worship the three-eyed Lord who nourishes all life.",
+        "hi": "हम त्रिनेत्र भगवान की आराधना करते हैं जो जीवन का पोषण करते हैं।"
+      },
+      "wallpaperId": "shiva-003"
+    },
+    {
+      "id": "mantra-2026-12-29",
+      "date": "2026-12-29",
+      "sanskrit": "कर्पूरगौरं करुणावतारं संसारसारं भुजगेन्द्रहारम्",
+      "transliteration": "Karpura Gauram Karunavataram",
+      "meaning": {
+        "en": "Salutations to the camphor-white embodiment of compassion.",
+        "hi": "कपूर जैसे गौर, करुणा के अवतार को नमन।"
+      },
+      "wallpaperId": "shiva-016"
+    },
+    {
+      "id": "mantra-2026-12-30",
+      "date": "2026-12-30",
+      "sanskrit": "ॐ नमः शिवाय शान्ताय कारणत्रयहेतवे",
+      "transliteration": "Om Namah Shivaya Shantaya",
+      "meaning": {
+        "en": "Salutations to the peaceful Shiva, source of the three causes.",
+        "hi": "शांत शिव को नमन, जो तीन कारणों के हेतु हैं।"
+      },
+      "wallpaperId": "shiva-017"
+    },
+    {
+      "id": "mantra-2026-12-31",
+      "date": "2026-12-31",
+      "sanskrit": "महादेवं महात्मानं महायोगिनमव्ययम्",
+      "transliteration": "Mahadevam Mahatmanam",
+      "meaning": {
+        "en": "I remember Mahadeva, the great yogi beyond decay.",
+        "hi": "मैं महादेव, अविनाशी महायोगी का स्मरण करता हूँ।"
+      },
+      "wallpaperId": "shiva-018"
+    },
+    {
+      "id": "mantra-2027-01-01",
+      "date": "2027-01-01",
+      "sanskrit": "शिवाय विष्णुरूपाय शिवरूपाय विष्णवे",
+      "transliteration": "Shivaya Vishnurupaya",
+      "meaning": {
+        "en": "Shiva and Vishnu are one auspicious truth.",
+        "hi": "शिव और विष्णु एक ही मंगलमय सत्य हैं।"
+      },
+      "wallpaperId": "shiva-021"
+    },
+    {
+      "id": "mantra-2027-01-02",
+      "date": "2027-01-02",
+      "sanskrit": "नमामि शम्भुं पुरुषं पुराणं नमामि सर्वज्ञमपारभावम्",
+      "transliteration": "Namami Shambhum Purusham",
+      "meaning": {
+        "en": "I bow to the ancient all-knowing Shambhu.",
+        "hi": "मैं पुराण पुरुष सर्वज्ञ शम्भु को नमन करता हूँ।"
+      },
+      "wallpaperId": "shiva-008"
+    }
+  ]
+}

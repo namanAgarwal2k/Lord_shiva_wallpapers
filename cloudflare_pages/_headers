@@ -1,0 +1,9 @@
+/catalogue.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=60
+/wallpapers.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+/images/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable

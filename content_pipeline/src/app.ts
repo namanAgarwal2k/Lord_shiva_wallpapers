@@ -14,9 +14,18 @@ function json(data: unknown, status = 200, extra: HeadersInit = {}, cache = "no-
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": status === 200 ? cache : "no-store",
+      ...corsHeaders(),
       ...extra,
     },
   });
+}
+
+function corsHeaders(): Record<string, string> {
+  return {
+    "access-control-allow-origin": "*",
+    "access-control-allow-methods": "GET, HEAD, POST, PUT, OPTIONS",
+    "access-control-allow-headers": "authorization, content-type, if-none-match",
+  };
 }
 
 function unauthorized(): Response {
@@ -46,6 +55,55 @@ function nowIso(): string {
 
 function id(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+}
+
+const MEDIA_PREFIX = "/media/";
+
+function decodeDataUrl(url: string): { bytes: Uint8Array; contentType: string; ext: string } | null {
+  const match = url.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.*)$/s);
+  if (!match) return null;
+  try {
+    const binary = atob(match[2].replace(/\s/g, ""));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const contentType = match[1].toLowerCase();
+    const ext = contentType.includes("png") ? "png" : contentType.includes("webp") ? "webp" : "jpg";
+    return { bytes, contentType, ext };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Turns an inline data:image URL into a hosted https URL under /media/.
+ * Returns the original URL when it is not a data URL or no media store is bound.
+ */
+async function hostDataUrl(
+  env: PipelineEnv,
+  origin: string,
+  ownerId: string,
+  url: string | null | undefined,
+): Promise<string | null | undefined> {
+  if (!url || !url.startsWith("data:image") || !env.MEDIA) return url;
+  const decoded = decodeDataUrl(url);
+  if (!decoded) return url;
+  const safeId = ownerId.replace(/[^a-zA-Z0-9_-]/g, "-");
+  const digest = await crypto.subtle.digest("SHA-256", decoded.bytes as unknown as BufferSource);
+  const hash = Array.from(new Uint8Array(digest).slice(0, 6))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  const key = `${safeId}-${hash}.${decoded.ext}`;
+  await env.MEDIA.put(key, decoded.bytes, decoded.contentType);
+  const base = (env.PUBLIC_BASE_URL || origin).replace(/\/+$/, "");
+  return `${base}${MEDIA_PREFIX}${key}`;
+}
+
+async function hostWallpaperMedia(env: PipelineEnv, origin: string, wallpaper: WallpaperItem): Promise<void> {
+  wallpaper.imageUrl = (await hostDataUrl(env, origin, wallpaper.id, wallpaper.imageUrl)) ?? wallpaper.imageUrl;
+  wallpaper.ultraHdUrl = (await hostDataUrl(env, origin, `${wallpaper.id}-uhd`, wallpaper.ultraHdUrl)) ?? null;
+  if (!wallpaper.ultraHdUrl && wallpaper.imageUrl.startsWith("https://")) {
+    wallpaper.ultraHdUrl = wallpaper.imageUrl;
+  }
 }
 
 async function readJson(request: Request): Promise<Record<string, unknown>> {
@@ -170,6 +228,25 @@ export async function handleRequest(request: Request, env: PipelineEnv): Promise
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders() });
+  }
+
+  if ((request.method === "GET" || request.method === "HEAD") && path.startsWith(MEDIA_PREFIX)) {
+    const key = decodeURIComponent(path.slice(MEDIA_PREFIX.length));
+    if (!env.MEDIA || !/^[a-zA-Z0-9_.-]+$/.test(key)) return json({ error: "not found" }, 404);
+    const media = await env.MEDIA.get(key);
+    if (!media) return json({ error: "not found" }, 404);
+    return new Response(request.method === "HEAD" ? null : (media.bytes as unknown as BodyInit), {
+      status: 200,
+      headers: {
+        "content-type": media.contentType,
+        "cache-control": "public, max-age=31536000, immutable",
+        ...corsHeaders(),
+      },
+    });
+  }
+
   if (request.method === "GET" && (path === "/catalogue.json" || path === "/")) {
     const catalogue = await store.getCatalogue();
     const errors = validateCatalogue(catalogue);
@@ -217,12 +294,14 @@ export async function handleRequest(request: Request, env: PipelineEnv): Promise
         tags: Array.isArray(body.tags) ? (body.tags as string[]) : ["manual"],
         createdAt: nowIso(),
       };
+      await hostWallpaperMedia(env, url.origin, wallpaper);
       draft.wallpaper = wallpaper;
       draft.previewUrl = wallpaper.imageUrl;
     } else {
       draft.mantra = body.mantra as DailyMantraCard;
     }
     if (body.publish === true) {
+      if (draft.wallpaper) await hostWallpaperMedia(env, url.origin, draft.wallpaper);
       if (draft.wallpaper && !publishableImageUrl(draft.wallpaper.imageUrl)) {
         return json({ error: "wallpaper image is not publishable" }, 422);
       }
@@ -256,6 +335,7 @@ export async function handleRequest(request: Request, env: PipelineEnv): Promise
     if (!draft) return json({ error: "draft not found" }, 404);
     const catalogue = await store.getCatalogue();
     if (draft.wallpaper) {
+      await hostWallpaperMedia(env, url.origin, draft.wallpaper);
       if (!publishableImageUrl(draft.wallpaper.imageUrl)) {
         return json({ error: "draft image is not publishable" }, 422);
       }

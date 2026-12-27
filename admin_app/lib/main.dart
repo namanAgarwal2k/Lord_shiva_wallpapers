@@ -50,7 +50,7 @@ class AdminGate extends StatefulWidget {
 }
 
 class _AdminGateState extends State<AdminGate> {
-  final _url = TextEditingController(text: 'http://10.0.2.2:8787');
+  final _url = TextEditingController(text: 'https://lord-shiva-wallpapers.pages.dev');
   final _token = TextEditingController(text: 'DEMO_ADMIN_TOKEN_CHANGE_ME');
   AdminApiClient? _client;
   bool _ready = false;

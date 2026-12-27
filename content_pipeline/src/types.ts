@@ -63,8 +63,22 @@ export type DraftItem = {
   notes?: string;
 };
 
+export type MediaObject = {
+  bytes: Uint8Array;
+  contentType: string;
+};
+
+/** Stores admin-uploaded image bytes and serves them back over https. */
+export interface MediaStore {
+  put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  get(key: string): Promise<MediaObject | null>;
+}
+
 export type PipelineEnv = {
   ADMIN_API_TOKEN?: string;
+  MEDIA?: MediaStore;
+  /** Public origin used to build hosted media URLs, e.g. https://lord-shiva-wallpapers.pages.dev */
+  PUBLIC_BASE_URL?: string;
   AI?: {
     run: (model: string, input: Record<string, unknown>) => Promise<unknown>;
   };
