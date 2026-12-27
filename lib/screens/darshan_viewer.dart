@@ -27,6 +27,7 @@ class DarshanViewer extends StatefulWidget {
 class _DarshanViewerState extends State<DarshanViewer> {
   bool _clockPreview = true;
   bool _clockReady = false;
+  bool _adShownInSession = false;
   Offset _parallax = Offset.zero;
   StreamSubscription<AccelerometerEvent>? _sensor;
 
@@ -61,7 +62,13 @@ class _DarshanViewerState extends State<DarshanViewer> {
     }
     final title = widget.wallpaper.title.resolve(app.localeCode);
     final saved = app.favorites.contains(widget.wallpaper.id);
-    return Scaffold(
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop && !_adShownInSession) {
+          app.monetization.recordWallpaperViewAndMaybeShowInterstitial();
+        }
+      },
+      child: Scaffold(
       backgroundColor: SanctumColors.amoled,
       body: Stack(
         fit: StackFit.expand,
@@ -132,6 +139,7 @@ class _DarshanViewerState extends State<DarshanViewer> {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -148,6 +156,8 @@ class _DarshanViewerState extends State<DarshanViewer> {
   }
 
   Widget _actions(BuildContext context, SanctumController app) {
+    final locked = widget.wallpaper.isPremium &&
+        !app.monetization.isWallpaperUnlocked(widget.wallpaper.id, isPremium: true);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -156,6 +166,21 @@ class _DarshanViewerState extends State<DarshanViewer> {
       ),
       child: Column(
         children: [
+          if (locked)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.play_circle_outline, color: SanctumColors.gold, size: 18),
+                  const SizedBox(width: 6),
+                  Text(
+                    app.t('watchToUnlock'),
+                    style: const TextStyle(color: SanctumColors.gold, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
           if (Platform.isAndroid)
             Row(
               children: [
@@ -228,18 +253,33 @@ class _DarshanViewerState extends State<DarshanViewer> {
     }
   }
 
-  Future<void> _apply(SanctumController app, WallpaperTarget target) async {
+  Future<({bool allowed, bool watchedRewarded})> _gateWallpaperAction(
+    SanctumController app,
+  ) async {
     if (widget.wallpaper.isPremium &&
         !app.monetization.isWallpaperUnlocked(widget.wallpaper.id, isPremium: true)) {
       final ok = await app.monetization.unlockPremiumWallpaper(widget.wallpaper.id);
       if (!ok) {
         _adFailed(app);
-        return;
+        return (allowed: false, watchedRewarded: false);
       }
+      if (mounted) setState(() {});
+      _adShownInSession = true;
+      return (allowed: true, watchedRewarded: true);
     }
+    return (allowed: true, watchedRewarded: false);
+  }
+
+  Future<void> _apply(SanctumController app, WallpaperTarget target) async {
+    final gate = await _gateWallpaperAction(app);
+    if (!gate.allowed) return;
     try {
       final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
       await app.wallpaperApply.applyAndroid(file, target);
+      if (!gate.watchedRewarded) {
+        _adShownInSession = true;
+        await app.monetization.showInterstitialAd();
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(app.t('setWallpaper'))),
@@ -251,17 +291,14 @@ class _DarshanViewerState extends State<DarshanViewer> {
   }
 
   Future<void> _applyLive(SanctumController app) async {
-    if (widget.wallpaper.isPremium &&
-        !app.monetization.isWallpaperUnlocked(widget.wallpaper.id, isPremium: true)) {
-      final ok = await app.monetization.unlockPremiumWallpaper(widget.wallpaper.id);
-      if (!ok) {
-        _adFailed(app);
-        return;
-      }
-    }
+    final gate = await _gateWallpaperAction(app);
+    if (!gate.allowed) return;
     try {
       final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
       final applied = await app.wallpaperApply.applyLiveAndroid(file);
+      if (applied && !gate.watchedRewarded) {
+        await app.monetization.showInterstitialAd();
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -281,17 +318,15 @@ class _DarshanViewerState extends State<DarshanViewer> {
   }
 
   Future<void> _saveIos(SanctumController app) async {
-    if (widget.wallpaper.isPremium &&
-        !app.monetization.isWallpaperUnlocked(widget.wallpaper.id, isPremium: true)) {
-      final ok = await app.monetization.unlockPremiumWallpaper(widget.wallpaper.id);
-      if (!ok) {
-        _adFailed(app);
-        return;
-      }
-    }
+    final gate = await _gateWallpaperAction(app);
+    if (!gate.allowed) return;
     try {
       final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
       await app.wallpaperApply.saveToPhotos(file);
+      if (!gate.watchedRewarded) {
+        _adShownInSession = true;
+        await app.monetization.showInterstitialAd();
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(app.t('savePhotos'))));
     } catch (error) {

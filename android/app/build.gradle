@@ -42,7 +42,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace "com.sudoStudio.shiv_wallpaper"
-    compileSdkVersion 35
+    compileSdkVersion 37
 
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -61,7 +61,7 @@ android {
     defaultConfig {
         applicationId "com.sudoStudio.shiv_wallpaper"
         minSdkVersion  24
-        targetSdkVersion 35
+        targetSdkVersion 37
         multiDexEnabled true
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName

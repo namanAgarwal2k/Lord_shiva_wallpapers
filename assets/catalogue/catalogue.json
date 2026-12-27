@@ -151,7 +151,7 @@
       "type": "static_4k",
       "depthReady": true,
       "amoledPureBlack": true,
-      "isPremium": false,
+      "isPremium": true,
       "tags": [
         "kailash",
         "somwar",
@@ -252,7 +252,7 @@
       "type": "static_4k",
       "depthReady": true,
       "amoledPureBlack": true,
-      "isPremium": false,
+      "isPremium": true,
       "tags": [
         "jyotirlinga",
         "kedarnath"
@@ -332,7 +332,7 @@
       "type": "static_hd",
       "depthReady": false,
       "amoledPureBlack": true,
-      "isPremium": false,
+      "isPremium": true,
       "tags": [
         "jyotirlinga",
         "vaidyanath"
@@ -372,7 +372,7 @@
       "type": "static_hd",
       "depthReady": true,
       "amoledPureBlack": true,
-      "isPremium": false,
+      "isPremium": true,
       "tags": [
         "jyotirlinga",
         "rameshwaram"
@@ -432,7 +432,7 @@
       "type": "static_4k",
       "depthReady": true,
       "amoledPureBlack": true,
-      "isPremium": false,
+      "isPremium": true,
       "tags": [
         "somwar",
         "abhishek",
@@ -474,7 +474,7 @@
       "type": "live_parallax",
       "depthReady": true,
       "amoledPureBlack": true,
-      "isPremium": false,
+      "isPremium": true,
       "tags": [
         "live",
         "himalaya"
@@ -534,7 +534,7 @@
       "type": "static_hd",
       "depthReady": true,
       "amoledPureBlack": true,
-      "isPremium": false,
+      "isPremium": true,
       "tags": [
         "amoled",
         "vibhuti"

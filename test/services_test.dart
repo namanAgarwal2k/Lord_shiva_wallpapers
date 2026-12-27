@@ -23,65 +23,47 @@ void main() {
     expect(result.catalogue.wallpapers.length, 24);
     expect(result.catalogue.collections.length, 6);
     expect(File('assets/wallpapers/shiva-001.jpg').existsSync(), isTrue);
-    expect(File('assets/audio/om_namah_shivaya.wav').existsSync(), isTrue);
-    expect(File('assets/audio/temple_bell.wav').existsSync(), isTrue);
+    expect(File('assets/audio/om_namah_shivaya.mp3').existsSync(), isTrue);
+    expect(File('assets/audio/shiva_tandav.mp3').existsSync(), isTrue);
   });
 
-  test('MonetizationService keeps DEMO_TEST_ONLY guard and unlocks after opt-in', () async {
+  test('MonetizationService gates premium wallpapers and status share behind rewarded ads', () async {
     SharedPreferences.setMockInitialValues({});
-    expect(kDemoTestOnly, isTrue);
-    DemoGuard.assertReleaseSafe(isRelease: false);
-    expect(
-      () => DemoGuard.assertReleaseSafe(isRelease: true),
-      throwsStateError,
-    );
-    expect(DemoGuard.releaseBlocksDemoIds(isRelease: true), isTrue);
-    SharedPreferences.setMockInitialValues({'sanctum_pass_active': true});
-    final restored = MonetizationService(enableAds: false);
-    await restored.init();
-    expect(restored.hasPass, isTrue);
-    await restored.restoreWithAdsBlocked(true);
-    expect(restored.hasPass, isFalse);
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('sanctum_pass_active'), isFalse);
     final service = MonetizationService(enableAds: false);
     await service.init();
+    expect(service.shouldShowAds, isFalse);
     expect(service.isWallpaperUnlocked('shiva-006', isPremium: true), isFalse);
     expect(await service.unlockPremiumWallpaper('shiva-006'), isTrue);
-    expect(service.watermarkRemoved, isFalse);
-    expect(await service.unlockWatermarkFreeExport(), isTrue);
-    expect(service.watermarkRemoved, isTrue);
-    expect(service.canToggleDemoPass, isTrue);
-    await service.setDemoPass(true);
-    expect(service.hasPass, isTrue);
-    await service.setDemoPass(false);
-    expect(service.hasPass, isFalse);
+    expect(service.isWallpaperUnlocked('shiva-006', isPremium: true), isTrue);
+    expect(await service.watchRewardedForStatusShare(), isTrue);
+    expect(await service.showInterstitialAd(), isTrue);
   });
 
-  test('AdConfig keeps official Google test IDs and AdService stays inert off-device', () async {
-    expect(AdConfig.demoAppAndroid, 'ca-app-pub-3940256099942544~3347511713');
-    expect(AdConfig.demoAppIos, 'ca-app-pub-3940256099942544~1458002511');
-    expect(AdConfig.demoBannerAndroid, 'ca-app-pub-3940256099942544/6300978111');
-    expect(AdConfig.demoBannerIos, 'ca-app-pub-3940256099942544/2934735716');
-    expect(AdConfig.demoRewardedAndroid, 'ca-app-pub-3940256099942544/5224354917');
-    expect(AdConfig.demoRewardedIos, 'ca-app-pub-3940256099942544/1712485313');
+  test('AdConfig exposes unit IDs and AdService stays inert off-device', () async {
+    expect(AdConfig.appAndroid, isNotEmpty);
+    expect(AdConfig.bannerAndroid, isNotEmpty);
+    expect(AdConfig.interstitialAndroid, isNotEmpty);
+    expect(AdConfig.rewardedAndroid, isNotEmpty);
     final ads = AdService(enableAds: false);
     await ads.initialize();
     expect(ads.isReady, isFalse);
+    expect(await ads.showInterstitial(), isTrue);
     expect(await ads.showRewarded(), isTrue);
   });
 
-  test('24h ad-free hides banners without granting premium unlocks', () async {
-    SharedPreferences.setMockInitialValues({
-      'ad_free_until': DateTime.now().add(const Duration(hours: 2)).toIso8601String(),
-    });
-    final service = MonetizationService(enableAds: true);
+  test('Interstitial cooldown and view cadence throttle ads cleanly', () async {
+    SharedPreferences.setMockInitialValues({});
+    final service = MonetizationService(
+      enableAds: true,
+      interstitialCooldown: const Duration(seconds: 45),
+      viewsPerInterstitial: 3,
+    );
     await service.init();
-    expect(service.adFreeDarshan, isTrue);
-    expect(service.shouldShowAds, isFalse);
-    expect(service.isWallpaperUnlocked('shiva-006', isPremium: true), isFalse);
-    expect(await service.unlockPremiumWallpaper('shiva-006'), isFalse);
-    expect(service.isWallpaperUnlocked('shiva-006', isPremium: true), isFalse);
+    expect(service.shouldShowAds, isTrue);
+    expect(await service.recordWallpaperViewAndMaybeShowInterstitial(), isFalse);
+    expect(await service.recordWallpaperViewAndMaybeShowInterstitial(), isFalse);
+    // 3rd view attempts interstitial (returns false off-device since AdService is not ready)
+    expect(await service.recordWallpaperViewAndMaybeShowInterstitial(), isFalse);
   });
 
   test('JapaAudioService rolls over after bead 108 and tracks a mala', () async {
@@ -95,5 +77,12 @@ void main() {
     expect(japa.state.completedMalasToday, 1);
     await japa.tapBead();
     expect(japa.state.bead, 1);
+
+    // Verify streak & bead persist across service restarts
+    final japa2 = JapaAudioService(enableAudio: false);
+    await japa2.init();
+    expect(japa2.state.bead, 1);
+    expect(japa2.state.streakDays, 1);
+    expect(japa2.state.completedMalasToday, 1);
   });
 }

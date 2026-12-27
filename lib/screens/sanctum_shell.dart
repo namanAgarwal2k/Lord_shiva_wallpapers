@@ -37,11 +37,11 @@ class _SanctumShellState extends State<SanctumShell> {
       );
     }
 
-    final pages = const [
-      SanctumHome(),
-      GalleryScreen(),
-      JapaScreen(),
-      SettingsScreen(),
+    final pages = [
+      SanctumHome(onOpenJapa: () => setState(() => _index = 2)),
+      const GalleryScreen(),
+      const JapaScreen(),
+      const SettingsScreen(),
     ];
 
     return Scaffold(
@@ -50,15 +50,20 @@ class _SanctumShellState extends State<SanctumShell> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_index == 0 || _index == 1) const SanctumBannerAd(),
+          if (_index != 2) const SanctumBannerAd(),
           NavigationBar(
             selectedIndex: _index,
-            onDestinationSelected: (value) => setState(() => _index = value),
+            onDestinationSelected: (value) {
+              if (_index == 2 && value != 2) {
+                app.japa.pause();
+              }
+              setState(() => _index = value);
+            },
             destinations: [
               NavigationDestination(icon: const Icon(Icons.temple_hindu_outlined), label: app.t('tabSanctum')),
               NavigationDestination(icon: const Icon(Icons.grid_view_rounded), label: app.t('tabGallery')),
               NavigationDestination(icon: const Icon(Icons.self_improvement), label: app.t('tabJapa')),
-              NavigationDestination(icon: const Icon(Icons.workspace_premium_outlined), label: app.t('tabSettings')),
+              NavigationDestination(icon: const Icon(Icons.settings_outlined), label: app.t('tabSettings')),
             ],
           ),
         ],

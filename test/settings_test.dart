@@ -32,19 +32,20 @@ void main() {
     await tester.runAsync(() => controller.bootstrap(refreshRemote: false));
     await tester.pumpWidget(SanctumApp(controller: controller));
     await tester.pump();
-    await tester.tap(find.text('Pass'));
+    await tester.tap(find.text('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     return controller;
   }
 
-  testWidgets('Settings language switch re-renders Pass and other tabs', (tester) async {
+  testWidgets('Settings language switch re-renders Settings and other tabs', (tester) async {
     await pumpApp(tester);
-    expect(find.text('Shiva Sanctum Pass'), findsOneWidget);
+    expect(find.text('Settings'), findsWidgets);
+    expect(find.byKey(const Key('pass-status-badge')), findsNothing);
     await tester.tap(find.byKey(const Key('settings-language')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.text('शिव सैंक्टम पास'), findsOneWidget);
+    expect(find.text('सेटिंग्स'), findsWidgets);
     expect(find.text('हिंदी'), findsWidgets);
     expect(find.text('मंदिर'), findsOneWidget);
     expect(find.text('गैलरी'), findsOneWidget);
@@ -69,23 +70,11 @@ void main() {
     expect(controller.clockPreviewDefault, isFalse);
     expect(find.text('Preview default off'), findsOneWidget);
 
-    await _tapSetting(tester, 'settings-pass-demo');
-    expect(controller.monetization.hasPass, isTrue);
-    expect(find.text('Demo pass active'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('pass-status-badge')),
-      -240,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pump();
-    expect(find.text('Sanctum Pass on'), findsOneWidget);
-
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('auto_somwar'), isTrue);
     expect(prefs.getBool('auto_festival'), isTrue);
     expect(prefs.getBool('japa_haptics'), isFalse);
     expect(prefs.getBool('lock_clock_preview'), isFalse);
-    expect(prefs.getBool('sanctum_pass_active'), isTrue);
   });
 }
 

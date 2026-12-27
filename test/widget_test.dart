@@ -34,11 +34,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('Lord Shiva Wallpapers'), findsOneWidget);
+    expect(find.text('Shiv Wallpaper & Jaap Counter'), findsOneWidget);
     expect(find.text('Sanctum'), findsOneWidget);
     expect(find.text(controller.todayMantra.sanskrit), findsWidgets);
 
-    await tester.tap(find.text('Pass'));
+    await tester.tap(find.text('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(find.byType(Switch).first);

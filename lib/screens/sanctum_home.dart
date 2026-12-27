@@ -9,7 +9,9 @@ import 'package:shiv_wallpaper/widgets/wallpaper_art.dart';
 import 'package:shiv_wallpaper/widgets/wallpaper_card.dart';
 
 class SanctumHome extends StatelessWidget {
-  const SanctumHome({super.key});
+  const SanctumHome({super.key, this.onOpenJapa});
+
+  final VoidCallback? onOpenJapa;
 
   @override
   Widget build(BuildContext context) {
@@ -18,28 +20,74 @@ class SanctumHome extends StatelessWidget {
     final mantra = app.todayMantra;
     final wallpaper = app.wallpaperFor(mantra) ?? catalogue.wallpapers.first;
     final festival = catalogue.activeFestival;
-    return SanctumSurface(
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    SanctumCopy.t('appTitle', app.localeCode),
-                    style: SanctumTheme.display(size: 26),
+    return ListenableBuilder(
+      listenable: app.japa,
+      builder: (context, _) {
+        final japa = app.japa.state;
+        return SanctumSurface(
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              SanctumCopy.t('appTitle', app.localeCode),
+                              style: SanctumTheme.display(size: 26),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              app.t('homeSubtitle'),
+                              style: SanctumTheme.ui(color: SanctumColors.ash, size: 15),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: onOpenJapa,
+                        child: Container(
+                          key: const Key('home-streak-pill'),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: SanctumColors.surface,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: japa.streakDays > 0 ? SanctumColors.gold : SanctumColors.frame,
+                              width: 1.4,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.local_fire_department_rounded,
+                                color: japa.streakDays > 0 ? SanctumColors.gold : SanctumColors.rudra,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${japa.streakDays}',
+                                style: SanctumTheme.ui(
+                                  color: SanctumColors.gold,
+                                  size: 16,
+                                  weight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    app.source == 'bundled' ? app.t('offlineReady') : '4K Darshan & Mantra',
-                    style: SanctumTheme.ui(color: SanctumColors.ash, size: 15),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
           if (festival != null && _festivalIsActive(festival))
             SliverToBoxAdapter(child: _FestivalBanner(festival: festival, locale: app.localeCode)),
           SliverToBoxAdapter(
@@ -77,6 +125,8 @@ class SanctumHome extends StatelessWidget {
           const SliverToBoxAdapter(child: SizedBox(height: 28)),
         ],
       ),
+        );
+      },
     );
   }
 }
@@ -267,6 +317,31 @@ class _Rail extends StatelessWidget {
                             live: item.isLive,
                             heroTag: 'darshan-$heroPrefix-${item.id}',
                             radius: 16,
+                            overlay: item.isPremium &&
+                                    !SanctumScope.of(context)
+                                        .monetization
+                                        .isWallpaperUnlocked(item.id, isPremium: true)
+                                ? const Align(
+                                    alignment: Alignment.topRight,
+                                    child: Padding(
+                                      padding: EdgeInsets.all(6),
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: Color(0xCC161822),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Padding(
+                                          padding: EdgeInsets.all(5),
+                                          child: Icon(
+                                            Icons.play_circle_outline,
+                                            color: SanctumColors.gold,
+                                            size: 16,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : null,
                           ),
                         ),
                         const SizedBox(height: 6),

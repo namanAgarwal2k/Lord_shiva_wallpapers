@@ -33,13 +33,14 @@ class SanctumCopy {
 
   static const Map<String, Map<String, String>> strings = {
     'appTitle': {
-      'en': 'Lord Shiva Wallpapers',
-      'hi': 'भगवान शिव वॉलपेपर',
+      'en': 'Shiv Wallpaper & Jaap Counter',
+      'hi': 'शिव वॉलपेपर और जप काउंटर',
     },
     'tabSanctum': {'en': 'Sanctum', 'hi': 'मंदिर'},
     'tabGallery': {'en': 'Gallery', 'hi': 'गैलरी'},
     'tabJapa': {'en': 'Japa', 'hi': 'जप'},
-    'tabSettings': {'en': 'Pass', 'hi': 'पास'},
+    'tabSettings': {'en': 'Settings', 'hi': 'सेटिंग्स'},
+    'settingsTitle': {'en': 'Settings', 'hi': 'सेटिंग्स'},
     'dailyMantra': {'en': "Today's Mantra", 'hi': 'आज का मंत्र'},
     'shareStatus': {'en': 'Share Status Card', 'hi': 'स्टेटस कार्ड साझा करें'},
     'setWallpaper': {'en': 'Set Wallpaper', 'hi': 'वॉलपेपर लगाएँ'},
@@ -82,10 +83,6 @@ class SanctumCopy {
       'en': 'Lock-screen clock preview default',
       'hi': 'लॉक-स्क्रीन घड़ी पूर्वावलोकन डिफ़ॉल्ट',
     },
-    'passDemo': {
-      'en': 'Shiva Sanctum Pass (Demo)',
-      'hi': 'शिव सैंक्टम पास (डेमो)',
-    },
     'setLiveWallpaper': {
       'en': 'Set Live Wallpaper',
       'hi': 'लाइव वॉलपेपर लगाएँ',
@@ -98,6 +95,23 @@ class SanctumCopy {
       'en': 'Offline starter pack ready',
       'hi': 'ऑफ़लाइन स्टार्टर पैक तैयार',
     },
+    'homeSubtitle': {
+      'en': '4K Darshan & Sacred Mantras',
+      'hi': '4K दर्शन और पावन मंत्र',
+    },
+    'cardTemplate': {'en': 'Template', 'hi': 'टेम्पलेट'},
+    'blessingLine': {'en': 'Blessing line', 'hi': 'आशीर्वाद पंक्ति'},
+    'accentColor': {'en': 'Accent color', 'hi': 'रंग चुनें'},
+    'showTransliteration': {'en': 'Transliteration', 'hi': 'लिप्यंतरण'},
+    'showMeaning': {'en': 'Meaning', 'hi': 'अर्थ'},
+    'tplClassic': {'en': 'Classic', 'hi': 'क्लासिक'},
+    'tplFramed': {'en': 'Sacred Frame', 'hi': 'पावन फ्रेम'},
+    'tplBottom': {'en': 'Bottom Card', 'hi': 'नीचे कार्ड'},
+    'tplMinimal': {'en': 'Minimal', 'hi': 'मिनिमल'},
+    'cardBackground': {'en': 'Background', 'hi': 'पृष्ठभूमि'},
+    'cardMantra': {'en': 'Mantra', 'hi': 'मंत्र'},
+    'cardTopLine': {'en': 'Top line (Mantra / Verse)', 'hi': 'मुख्य पंक्ति (मंत्र)'},
+    'cardMeaningLine': {'en': 'Meaning / Quote line', 'hi': 'अर्थ / सुविचार पंक्ति'},
   };
 
   static String t(String key, String localeCode) {

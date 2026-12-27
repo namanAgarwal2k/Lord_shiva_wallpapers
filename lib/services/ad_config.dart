@@ -2,57 +2,67 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-/// Central AdMob IDs. Official Google test IDs stay the defaults while
-/// [kDemoTestOnly] is true. Swap production IDs with the dart-defines listed
-/// in `docs/STORE_RELEASE_KIT.md`.
+/// Central AdMob configuration.
+///
+/// Pass production IDs at build time via `--dart-define`:
+/// - `ADMOB_APP_ANDROID` / `ADMOB_APP_IOS`
+/// - `ADMOB_BANNER_ANDROID` / `ADMOB_BANNER_IOS`
+/// - `ADMOB_INTERSTITIAL_ANDROID` / `ADMOB_INTERSTITIAL_IOS`
+/// - `ADMOB_REWARDED_ANDROID` / `ADMOB_REWARDED_IOS`
+///
+/// Also update `com.google.android.gms.ads.APPLICATION_ID` in
+/// `android/app/src/main/AndroidManifest.xml` with your live Android App ID.
 class AdConfig {
-  static const demoAppAndroid = 'ca-app-pub-3940256099942544~3347511713';
-  static const demoAppIos = 'ca-app-pub-3940256099942544~1458002511';
-  static const demoBannerAndroid = 'ca-app-pub-3940256099942544/6300978111';
-  static const demoBannerIos = 'ca-app-pub-3940256099942544/2934735716';
-  static const demoRewardedAndroid = 'ca-app-pub-3940256099942544/5224354917';
-  static const demoRewardedIos = 'ca-app-pub-3940256099942544/1712485313';
+  static const _defaultAppAndroid = 'ca-app-pub-5328933201523290~5706261473';
+  static const _defaultAppIos = 'ca-app-pub-3940256099942544~1458002511';
+  static const _defaultBannerAndroid = 'ca-app-pub-5328933201523290/5374573884';
+  static const _defaultBannerIos = 'ca-app-pub-3940256099942544/2934735716';
+  static const _defaultInterstitialAndroid = 'ca-app-pub-5328933201523290/2099069206';
+  static const _defaultInterstitialIos = 'ca-app-pub-3940256099942544/4411468910';
+  static const _defaultRewardedAndroid = 'ca-app-pub-5328933201523290/7145298043';
+  static const _defaultRewardedIos = 'ca-app-pub-3940256099942544/1712485313';
 
-  static const liveAppAndroid = String.fromEnvironment(
+  static const appAndroid = String.fromEnvironment(
     'ADMOB_APP_ANDROID',
-    defaultValue: demoAppAndroid,
+    defaultValue: _defaultAppAndroid,
   );
-  static const liveAppIos = String.fromEnvironment(
+  static const appIos = String.fromEnvironment(
     'ADMOB_APP_IOS',
-    defaultValue: demoAppIos,
+    defaultValue: _defaultAppIos,
   );
-  static const liveBannerAndroid = String.fromEnvironment(
+  static const bannerAndroid = String.fromEnvironment(
     'ADMOB_BANNER_ANDROID',
-    defaultValue: demoBannerAndroid,
+    defaultValue: _defaultBannerAndroid,
   );
-  static const liveBannerIos = String.fromEnvironment(
+  static const bannerIos = String.fromEnvironment(
     'ADMOB_BANNER_IOS',
-    defaultValue: demoBannerIos,
+    defaultValue: _defaultBannerIos,
   );
-  static const liveRewardedAndroid = String.fromEnvironment(
+  static const interstitialAndroid = String.fromEnvironment(
+    'ADMOB_INTERSTITIAL_ANDROID',
+    defaultValue: _defaultInterstitialAndroid,
+  );
+  static const interstitialIos = String.fromEnvironment(
+    'ADMOB_INTERSTITIAL_IOS',
+    defaultValue: _defaultInterstitialIos,
+  );
+  static const rewardedAndroid = String.fromEnvironment(
     'ADMOB_REWARDED_ANDROID',
-    defaultValue: demoRewardedAndroid,
+    defaultValue: _defaultRewardedAndroid,
   );
-  static const liveRewardedIos = String.fromEnvironment(
+  static const rewardedIos = String.fromEnvironment(
     'ADMOB_REWARDED_IOS',
-    defaultValue: demoRewardedIos,
+    defaultValue: _defaultRewardedIos,
   );
 
   static bool get isIos => !kIsWeb && Platform.isIOS;
 
-  static String get appId => isIos ? liveAppIos : liveAppAndroid;
+  static String get appId => isIos ? appIos : appAndroid;
 
-  static String get bannerUnitId => isIos ? liveBannerIos : liveBannerAndroid;
+  static String get bannerUnitId => isIos ? bannerIos : bannerAndroid;
 
-  static String get rewardedUnitId =>
-      isIos ? liveRewardedIos : liveRewardedAndroid;
+  static String get interstitialUnitId =>
+      isIos ? interstitialIos : interstitialAndroid;
 
-  static bool get usingDemoIds {
-    return liveAppAndroid == demoAppAndroid &&
-        liveAppIos == demoAppIos &&
-        liveBannerAndroid == demoBannerAndroid &&
-        liveBannerIos == demoBannerIos &&
-        liveRewardedAndroid == demoRewardedAndroid &&
-        liveRewardedIos == demoRewardedIos;
-  }
+  static String get rewardedUnitId => isIos ? rewardedIos : rewardedAndroid;
 }

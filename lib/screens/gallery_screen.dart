@@ -93,19 +93,44 @@ class _GalleryScreenState extends State<GalleryScreen> {
                           url: item.imageUrl,
                           live: item.isLive,
                           heroTag: 'darshan-${item.id}',
-                          overlay: Align(
-                            alignment: Alignment.bottomLeft,
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(10),
-                              color: const Color(0xCC161822),
-                              child: Text(
-                                item.title.resolve(app.localeCode),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: SanctumTheme.ui(size: 14, weight: FontWeight.w600),
+                          overlay: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              if (item.isPremium &&
+                                  !app.monetization.isWallpaperUnlocked(item.id, isPremium: true))
+                                const Positioned(
+                                  top: 8,
+                                  right: 8,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: Color(0xCC161822),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(6),
+                                      child: Icon(
+                                        Icons.play_circle_outline,
+                                        color: SanctumColors.gold,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              Align(
+                                alignment: Alignment.bottomLeft,
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(10),
+                                  color: const Color(0xCC161822),
+                                  child: Text(
+                                    item.title.resolve(app.localeCode),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: SanctumTheme.ui(size: 14, weight: FontWeight.w600),
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
                       );

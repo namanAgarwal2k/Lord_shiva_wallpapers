@@ -116,7 +116,7 @@ class AutoWallpaperService {
             somwarTask,
             frequency: const Duration(days: 1),
             initialDelay: _delayUntilNextMondayMorning(),
-            constraints: Constraints(networkType: NetworkType.not_required),
+            constraints: Constraints(networkType: NetworkType.notRequired),
           );
         } catch (_) {}
       }

@@ -5,3 +5,7 @@ analyzer:
     - admin_app/**
     - content_pipeline/**
     - packages/shiva_shared/**
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
