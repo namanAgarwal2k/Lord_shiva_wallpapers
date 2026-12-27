@@ -40,6 +40,11 @@ void main() {
     expect(service.watermarkRemoved, isFalse);
     expect(await service.unlockWatermarkFreeExport(), isTrue);
     expect(service.watermarkRemoved, isTrue);
+    expect(service.canToggleDemoPass, isTrue);
+    await service.setDemoPass(true);
+    expect(service.hasPass, isTrue);
+    await service.setDemoPass(false);
+    expect(service.hasPass, isFalse);
   });
 
   test('JapaAudioService rolls over after bead 108 and tracks a mala', () async {

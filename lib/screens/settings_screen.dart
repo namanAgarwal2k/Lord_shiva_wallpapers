@@ -178,34 +178,35 @@ class SettingsScreen extends StatelessWidget {
                   }
                 },
               ),
-              SwitchListTile(
-                key: const Key('settings-pass-demo'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(app.t('passDemo'), style: SanctumTheme.ui()),
-                subtitle: Text(
-                  app.monetization.hasPass
-                      ? (app.localeCode == 'hi' ? 'डेमो पास सक्रिय' : 'Demo pass active')
-                      : (app.localeCode == 'hi' ? 'डेमो पास निष्क्रिय' : 'Demo pass inactive'),
-                  style: SanctumTheme.ui(color: SanctumColors.ash, size: 14),
-                ),
-                value: app.monetization.hasPass,
-                onChanged: (value) async {
-                  try {
-                    await app.monetization.setDemoPass(value);
-                    app.refresh();
-                    if (context.mounted) {
-                      _toast(
-                        context,
-                        value
-                            ? (app.localeCode == 'hi' ? 'डेमो पास चालू' : 'Demo pass on')
-                            : (app.localeCode == 'hi' ? 'डेमो पास बंद' : 'Demo pass off'),
-                      );
+              if (app.monetization.canToggleDemoPass)
+                SwitchListTile(
+                  key: const Key('settings-pass-demo'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(app.t('passDemo'), style: SanctumTheme.ui()),
+                  subtitle: Text(
+                    app.monetization.hasPass
+                        ? (app.localeCode == 'hi' ? 'डेमो पास सक्रिय' : 'Demo pass active')
+                        : (app.localeCode == 'hi' ? 'डेमो पास निष्क्रिय' : 'Demo pass inactive'),
+                    style: SanctumTheme.ui(color: SanctumColors.ash, size: 14),
+                  ),
+                  value: app.monetization.hasPass,
+                  onChanged: (value) async {
+                    try {
+                      await app.monetization.setDemoPass(value);
+                      app.refresh();
+                      if (context.mounted) {
+                        _toast(
+                          context,
+                          value
+                              ? (app.localeCode == 'hi' ? 'डेमो पास चालू' : 'Demo pass on')
+                              : (app.localeCode == 'hi' ? 'डेमो पास बंद' : 'Demo pass off'),
+                        );
+                      }
+                    } catch (error) {
+                      if (context.mounted) _toast(context, '$error');
                     }
-                  } catch (error) {
-                    if (context.mounted) _toast(context, '$error');
-                  }
-                },
-              ),
+                  },
+                ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(app.t('adFree'), style: SanctumTheme.ui()),

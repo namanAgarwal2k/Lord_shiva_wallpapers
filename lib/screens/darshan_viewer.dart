@@ -170,8 +170,8 @@ class _DarshanViewerState extends State<DarshanViewer> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: _action(app.t('setLiveWallpaper'), () => _applyLive(app)),
-            )
-          else
+            ),
+          if (!Platform.isAndroid)
             _action(app.t('savePhotos'), () => _saveIos(app)),
           if (Platform.isIOS)
             Padding(
@@ -255,10 +255,18 @@ class _DarshanViewerState extends State<DarshanViewer> {
     }
     try {
       final file = await app.wallpaperApply.materialize(await _bytes(), widget.wallpaper.id);
-      await app.wallpaperApply.applyLiveAndroid(file);
+      final applied = await app.wallpaperApply.applyLiveAndroid(file);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(app.t('setLiveWallpaper'))),
+        SnackBar(
+          content: Text(
+            applied
+                ? app.t('setLiveWallpaper')
+                : (app.localeCode == 'hi'
+                    ? 'लाइव वॉलपेपर नहीं बदला गया'
+                    : 'Live wallpaper was not changed'),
+          ),
+        ),
       );
     } catch (error) {
       if (!mounted) return;

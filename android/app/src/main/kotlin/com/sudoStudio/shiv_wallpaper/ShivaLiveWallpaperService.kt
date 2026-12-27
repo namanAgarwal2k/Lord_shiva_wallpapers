@@ -116,8 +116,22 @@ class ShivaLiveWallpaperService : WallpaperService() {
     companion object {
         fun imageFile(context: Context): File = File(context.filesDir, "live_wallpaper.jpg")
 
-        fun storeImage(context: Context, source: File) {
-            source.copyTo(imageFile(context), overwrite = true)
+        fun pendingFile(context: Context): File = File(context.filesDir, "live_wallpaper_pending.jpg")
+
+        fun storePending(context: Context, source: File) {
+            source.copyTo(pendingFile(context), overwrite = true)
+        }
+
+        fun commitPending(context: Context) {
+            val pending = pendingFile(context)
+            if (pending.exists()) {
+                pending.copyTo(imageFile(context), overwrite = true)
+                pending.delete()
+            }
+        }
+
+        fun discardPending(context: Context) {
+            pendingFile(context).delete()
         }
     }
 }

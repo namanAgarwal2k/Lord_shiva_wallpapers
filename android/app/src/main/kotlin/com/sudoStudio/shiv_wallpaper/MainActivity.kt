@@ -19,6 +19,9 @@ import java.io.FileInputStream
 import kotlin.math.max
 
 class MainActivity : FlutterActivity() {
+    private var pendingLiveResult: MethodChannel.Result? = null
+    private var liveWasOurs = false
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(
@@ -55,7 +58,11 @@ class MainActivity : FlutterActivity() {
                     }
                     "setLiveWallpaper" -> {
                         val path = call.argument<String>("path") ?: ""
-                        ShivaLiveWallpaperService.storeImage(applicationContext, File(path))
+                        ShivaLiveWallpaperService.storePending(applicationContext, File(path))
+                        pendingLiveResult = result
+                        liveWasOurs = WallpaperManager.getInstance(this)
+                            .wallpaperInfo?.component?.className ==
+                            ShivaLiveWallpaperService::class.java.name
                         val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
                             putExtra(
                                 WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
@@ -64,10 +71,8 @@ class MainActivity : FlutterActivity() {
                                     ShivaLiveWallpaperService::class.java,
                                 ),
                             )
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
-                        startActivity(intent)
-                        result.success(true)
+                        startActivityForResult(intent, LIVE_WALLPAPER_REQUEST)
                     }
                     "saveToPhotos" -> {
                         val path = call.argument<String>("path") ?: ""
@@ -97,6 +102,21 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != LIVE_WALLPAPER_REQUEST) return
+        val ours = WallpaperManager.getInstance(this).wallpaperInfo?.component?.className ==
+            ShivaLiveWallpaperService::class.java.name
+        val confirmed = resultCode == RESULT_OK || (!liveWasOurs && ours)
+        if (confirmed) {
+            ShivaLiveWallpaperService.commitPending(applicationContext)
+        } else {
+            ShivaLiveWallpaperService.discardPending(applicationContext)
+        }
+        pendingLiveResult?.success(confirmed)
+        pendingLiveResult = null
+    }
+
     private fun screenSize(): Pair<Int, Int> {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val metrics: WindowMetrics = windowManager.currentWindowMetrics
@@ -120,5 +140,9 @@ class MainActivity : FlutterActivity() {
         val width = targetWidth.coerceAtMost(scaled.width - left)
         val height = targetHeight.coerceAtMost(scaled.height - top)
         return Bitmap.createBitmap(scaled, left, top, width, height)
+    }
+
+    companion object {
+        private const val LIVE_WALLPAPER_REQUEST = 7108
     }
 }
