@@ -1,8 +1,8 @@
 # Lord Shiva Wallpapers v2 — Project State
 
-- **Last updated:** 2026-12-27 (IST)
-- **Current phase:** Phase 3 — Implementation, verification, and founder morning review
-- **Status:** v2 Consumer App, shared contract, AI pipeline, and Private Admin APK are implemented on `cursor/v2-quiet-sanctum-ai-admin-2c9a`. Demo/test credentials remain in place. No production deploy, Play upload, or App Store upload has been made.
+- **Last updated:** 2026-12-28 (IST)
+- **Current phase:** Production Release (`v4.0.1+21`)
+- **Status:** `Shiv Wallpaper & Jaap Counter` (`v4.0.1+21`) on `antigravity-latest` is **uploaded to Google Play production** (ad-only monetization with live AdMob IDs, Android 17 compatible, cloud-first image caching via Cloudflare Pages, Play Store listing graphics & icon in `store_listing/`).
 - **Locked stack:** Flutter consumer + private admin APK; Cloudflare Workers AI pipeline; shared `packages/shiva_shared/`.
 - **Languages:** English + Hindi toggle from Day 1.
 
